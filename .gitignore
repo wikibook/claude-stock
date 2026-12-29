@@ -3,7 +3,9 @@ kis.env
 .env
 *.env
 !.env.example
-telegram/telegram_config.txt
+!kis.env.example
+telegram_config.txt
+.telegram_config.*.tmp
 
 # OS / editor
 .DS_Store
@@ -11,3 +13,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# python
+__pycache__/
+*.pyc

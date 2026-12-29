@@ -1,30 +1,38 @@
 # -*- coding: utf-8 -*-
-"""Send a text message to Telegram.
+"""Send a text message to Telegram. Standard library only.
 
-Reads settings from telegram_config.txt (JSON) next to this file:
+Settings come from telegram_config.txt (JSON) next to this file:
 
     bot_token     required -- from @BotFather
-    bot_username  the bot you created, e.g. "my_assistant_bot"
-    chat_id       leave empty; filled in automatically on first send
+    bot_username  the bot you created, e.g. "my_assistant_bot" (checked against the token)
+    chat_id       who the bot sends to. Set it explicitly with --set-chat-id after
+                  reviewing the candidates that --resolve lists. Never guessed.
+    chat_id_bot   written automatically: the bot id the chat_id was saved for, so a
+                  changed token is detected before anything is sent
 
-You only fill in the two bot fields. The chat_id -- who the bot sends to --
-is discovered from whoever has sent the bot a message, then cached.
-
-Environment variables TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID take precedence.
+Environment variables TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID can replace the file.
+Set both or neither: a token from one place and a chat_id from another is refused.
 
 Usage:
+    python telegram_notify.py --resolve              # list chats that have messaged the bot
+    python telegram_notify.py --set-chat-id 123456   # verify and save the recipient
+    python telegram_notify.py --test                 # send a harmless test message
     python telegram_notify.py "your message"
     echo "your message" | python telegram_notify.py
-    python telegram_notify.py --resolve     # look up chat_id and save it
 
 From other code:
     from telegram_notify import send
-    send("filled: 005930 x73 @259500")
+    send("paper-trading check finished: order query OK")
+
+send() raises ValueError for a bad message (empty, too long) and RuntimeError for
+configuration, network and Telegram API problems. Error messages never contain the token.
 """
 
 import json
 import os
+import socket
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -33,57 +41,100 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "telegram_config.txt")
 API_URL = "https://api.telegram.org/bot{token}/{method}"
 TIMEOUT = 10
+MAX_TEXT = 4096  # Telegram Bot API limit for sendMessage text
+TEST_TEXT = "telegram_notify test message: setup is working"
 
 PLACEHOLDERS = ("", "your_token", "your_bot_username", "your_chat_id",
                 "token", "bot_username", "chat_id")
 
 
 def _is_placeholder(value):
-    """True if the value is still the template's filler rather than a real one.
+    """True if the value is still the template's filler rather than a real one."""
+    return str(value).strip().strip("<>").strip(".").strip().lower() in PLACEHOLDERS
 
-    Without this an unedited config reaches Telegram and comes back as a bare
-    404, which reads like a bug instead of "you have not filled this in yet".
-    """
-    return value.strip().strip("<>").strip(".").strip().lower() in PLACEHOLDERS
+
+def _bot_id(token):
+    """The numeric part before the colon in a bot token. Not secret by itself."""
+    return token.split(":", 1)[0] if ":" in token else ""
+
+
+def _mask(text, token):
+    """Remove the token from any text that might be shown to the user."""
+    return str(text).replace(token, "<token>") if token else str(text)
 
 
 def _call(token, method, params=None):
-    """Call a Bot API method. Returns the `result` field."""
+    """Call a Bot API method. Returns the `result` field. Never echoes the token."""
     data = urllib.parse.urlencode(params).encode("utf-8") if params else None
     request = urllib.request.Request(API_URL.format(token=token, method=method), data=data)
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", "replace")
+        try:
+            body = json.loads(exc.read().decode("utf-8", "replace"))
+            description = body.get("description", "")
+        except ValueError:
+            description = ""
         if exc.code == 404:
-            raise RuntimeError("telegram api error 404: bot_token looks wrong -- check %s" % CONFIG_PATH)
-        raise RuntimeError("telegram api error %s: %s" % (exc.code, body))
+            raise RuntimeError("telegram api error 404: bot_token looks wrong -- check your config")
+        if exc.code == 401:
+            raise RuntimeError("telegram api error 401: bot_token is wrong or was revoked")
+        raise RuntimeError("telegram api error %s: %s" % (exc.code, _mask(description, token)))
+    except socket.timeout:
+        raise RuntimeError("telegram connection timed out after %ss" % TIMEOUT)
     except urllib.error.URLError as exc:
-        raise RuntimeError("telegram connection failed: %s" % (exc.reason,))
+        if isinstance(exc.reason, socket.timeout):
+            raise RuntimeError("telegram connection timed out after %ss" % TIMEOUT)
+        raise RuntimeError("telegram connection failed: %s" % _mask(exc.reason, token))
+    except ValueError:
+        raise RuntimeError("telegram returned a response that is not JSON")
 
     if not payload.get("ok"):
-        raise RuntimeError("telegram rejected the request: %s" % payload)
+        raise RuntimeError("telegram rejected the request: %s %s" % (
+            payload.get("error_code", ""), _mask(payload.get("description", ""), token)))
     return payload.get("result")
 
 
-def _read_config():
+def _read_config(required=True):
     try:
         with open(CONFIG_PATH, encoding="utf-8") as f:
-            return json.load(f)
+            cfg = json.load(f)
     except FileNotFoundError:
+        if not required:
+            return {}
         raise RuntimeError("config file not found: %s" % CONFIG_PATH)
+    except OSError as exc:
+        raise RuntimeError("config file could not be read: %s (%s)" % (CONFIG_PATH, exc.strerror))
     except ValueError as exc:
         raise RuntimeError("config file is not valid JSON: %s (%s)" % (CONFIG_PATH, exc))
+    if not isinstance(cfg, dict):
+        raise RuntimeError("config file must contain a JSON object: %s" % CONFIG_PATH)
+    return cfg
 
 
-def _write_chat_id(chat_id):
-    """Persist a resolved chat_id, leaving every other key untouched."""
-    cfg = _read_config()
-    cfg["chat_id"] = str(chat_id)
-    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+def _write_config(cfg):
+    """Replace the config atomically: write a temp file, then rename over the original.
+
+    If anything fails the old file is left untouched. On POSIX the file is
+    readable by the owner only.
+    """
+    fd, tmp = tempfile.mkstemp(prefix=".telegram_config.", suffix=".tmp", dir=BASE_DIR)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        try:
+            os.chmod(tmp, 0o600)
+        except OSError:
+            pass  # not supported on this platform
+        os.replace(tmp, CONFIG_PATH)
+    except OSError as exc:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise RuntimeError("could not save config: %s (%s)" % (CONFIG_PATH, exc.strerror))
 
 
 def _describe(chat):
@@ -91,30 +142,29 @@ def _describe(chat):
         filter(None, [chat.get("first_name"), chat.get("last_name")])
     ) or "(no name)"
     handle = chat.get("username")
-    return "%s%s" % (name, " (@%s)" % handle if handle else "")
+    kind = chat.get("type", "?")
+    return "%s%s [%s]" % (name, " (@%s)" % handle if handle else "", kind)
 
 
 def check_bot(token, bot_username=""):
     """Confirm the token works, and that it belongs to the expected bot."""
     bot = _call(token, "getMe")
     actual = str(bot.get("username", ""))
-    wanted = bot_username.strip().lstrip("@")
+    wanted = str(bot_username).strip().lstrip("@")
     if wanted and not _is_placeholder(wanted) and wanted.lower() != actual.lower():
         raise RuntimeError(
-            "bot_token belongs to @%s, but bot_username says @%s -- check %s"
-            % (actual, wanted, CONFIG_PATH)
+            "bot_token belongs to @%s, but bot_username says @%s -- check your config"
+            % (actual, wanted)
         )
     return bot
 
 
-def resolve_chat_id(token):
-    """Find who the bot should send to, from messages the bot has received.
+def list_chats(token, allow_groups=False):
+    """Chats that have messaged this bot, from getUpdates. Returns {chat_id: chat}.
 
-    A bot cannot look up a person and start a conversation -- Telegram only
-    lets it reply to someone who wrote first. So the recipient is whoever has
-    already messaged this bot, which is why setup asks you to send /start.
-
-    Returns (chat_id, chat_dict).
+    A bot cannot start a conversation; Telegram only lets it reply to someone
+    who wrote first. By default only private chats are listed, so a group or
+    channel the bot happens to be in cannot be picked by mistake.
     """
     chats = {}
     for update in _call(token, "getUpdates") or []:
@@ -125,55 +175,58 @@ def resolve_chat_id(token):
             or {}
         )
         chat = message.get("chat") or {}
-        if chat.get("id"):
-            chats[str(chat["id"])] = chat
-
-    if not chats:
-        raise RuntimeError(
-            "nobody has messaged this bot yet -- open it in Telegram, send /start, then retry"
-        )
-
-    if len(chats) == 1:
-        chat_id = next(iter(chats))
-        return chat_id, chats[chat_id]
-
-    listed = ", ".join("%s -> %s" % (c, _describe(v)) for c, v in chats.items())
-    raise RuntimeError(
-        "several chats have messaged this bot -- put the one you want in chat_id "
-        "in %s. Candidates: %s" % (CONFIG_PATH, listed)
-    )
+        if not chat.get("id"):
+            continue
+        if not allow_groups and chat.get("type") != "private":
+            continue
+        chats[str(chat["id"])] = chat
+    return chats
 
 
-def load_config(auto_resolve=True):
-    """Return (bot_token, chat_id), resolving and caching chat_id if needed."""
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-    bot_username = ""
+def load_config():
+    """Return (bot_token, chat_id). Never resolves or saves anything by itself."""
+    env_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    env_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
-    if not (token and chat_id):
-        cfg = _read_config()
-        token = token or str(cfg.get("bot_token", "")).strip()
-        chat_id = chat_id or str(cfg.get("chat_id", "")).strip()
-        bot_username = str(cfg.get("bot_username", "")).strip()
+    if env_token or env_chat:
+        if not (env_token and env_chat):
+            raise RuntimeError(
+                "set both TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, or neither -- "
+                "a token from one place and a chat_id from another is not accepted"
+            )
+        return env_token, env_chat
+
+    cfg = _read_config()
+    token = str(cfg.get("bot_token", "")).strip()
+    chat_id = str(cfg.get("chat_id", "")).strip()
+    saved_for = str(cfg.get("chat_id_bot", "")).strip()
 
     if _is_placeholder(token):
         raise RuntimeError("set bot_token in %s -- see README.md" % CONFIG_PATH)
-
     if _is_placeholder(chat_id):
-        if not auto_resolve:
-            raise RuntimeError("chat_id is empty in %s -- run: python telegram_notify.py --resolve" % CONFIG_PATH)
-        check_bot(token, bot_username)
-        chat_id, _chat = resolve_chat_id(token)
-        _write_chat_id(chat_id)
-
+        raise RuntimeError(
+            "chat_id is empty in %s -- run: python telegram_notify.py --resolve, "
+            "then --set-chat-id <id>" % CONFIG_PATH
+        )
+    if saved_for and saved_for != _bot_id(token):
+        raise RuntimeError(
+            "bot_token has changed since chat_id was saved -- run --resolve and "
+            "--set-chat-id again so the message goes to the right chat"
+        )
     return token, chat_id
 
 
 def send(text, silent=False):
-    """Send text as-is. Returns True on success, raises RuntimeError otherwise."""
+    """Send text as-is. Returns True on success.
+
+    Raises ValueError for an empty or too-long message, RuntimeError for
+    configuration, network and Telegram API problems.
+    """
     text = str(text)
     if not text.strip():
         raise ValueError("message is empty")
+    if len(text) > MAX_TEXT:
+        raise ValueError("message is %d characters; Telegram allows at most %d" % (len(text), MAX_TEXT))
 
     token, chat_id = load_config()
     _call(
@@ -188,29 +241,86 @@ def send(text, silent=False):
     return True
 
 
-def _cmd_resolve():
-    cfg = _read_config()
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or str(cfg.get("bot_token", "")).strip()
+def _token_for_setup():
+    env_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    cfg = _read_config(required=not env_token)
+    token = env_token or str(cfg.get("bot_token", "")).strip()
     if _is_placeholder(token):
         raise RuntimeError("set bot_token in %s -- see README.md" % CONFIG_PATH)
+    return token, cfg
 
-    bot = check_bot(token, str(cfg.get("bot_username", "")).strip())
+
+def _cmd_resolve(allow_groups):
+    """List candidate chats. Does not save anything."""
+    token, cfg = _token_for_setup()
+    bot = check_bot(token, cfg.get("bot_username", ""))
     print("bot:     @%s" % bot.get("username"))
 
-    chat_id, chat = resolve_chat_id(token)
-    _write_chat_id(chat_id)
+    chats = list_chats(token, allow_groups)
+    if not chats:
+        print("no %schat has messaged this bot yet." % ("" if allow_groups else "private "))
+        print("open the bot in Telegram, send /start, then run --resolve again.")
+        print("if the bot was once used with a webhook or another client, those updates may")
+        print("already have been consumed; send a fresh message and retry.")
+        return 1
+
+    print("chats that have messaged this bot:")
+    for chat_id, chat in chats.items():
+        print("  %-16s %s" % (chat_id, _describe(chat)))
+    print("")
+    print("pick YOUR chat and save it with:")
+    print("  python telegram_notify.py --set-chat-id <id>")
+    if not allow_groups:
+        print("(groups and channels are hidden; add --allow-groups to list them)")
+    return 0
+
+
+def _cmd_set_chat_id(chat_id, allow_groups):
+    """Verify a chat id with Telegram, then save it next to the bot id it belongs to."""
+    chat_id = str(chat_id).strip()
+    if not chat_id.lstrip("-").isdigit():
+        raise RuntimeError("chat_id must be a number, got %r" % chat_id)
+    token, cfg = _token_for_setup()
+    if not cfg and not os.path.exists(CONFIG_PATH):
+        raise RuntimeError("--set-chat-id needs %s; with environment variables set TELEGRAM_CHAT_ID instead" % CONFIG_PATH)
+
+    check_bot(token, cfg.get("bot_username", ""))
+    chat = _call(token, "getChat", {"chat_id": chat_id})
+    if chat.get("type") != "private" and not allow_groups:
+        raise RuntimeError(
+            "%s is a %s, not a private chat -- add --allow-groups if that is really intended"
+            % (chat_id, chat.get("type"))
+        )
+
+    cfg["chat_id"] = chat_id
+    cfg["chat_id_bot"] = _bot_id(token)
+    _write_config(cfg)
     print("chat_id: %s  (%s)" % (chat_id, _describe(chat)))
     print("saved to %s" % CONFIG_PATH)
+    print("now send a test message:  python telegram_notify.py --test")
     return 0
 
 
 def main(argv):
     args = argv[1:]
+    allow_groups = "--allow-groups" in args
+    args = [a for a in args if a != "--allow-groups"]
     try:
         if args and args[0] == "--resolve":
-            return _cmd_resolve()
+            return _cmd_resolve(allow_groups)
+        if args and args[0] == "--set-chat-id":
+            if len(args) < 2:
+                raise RuntimeError("usage: python telegram_notify.py --set-chat-id <id>")
+            return _cmd_set_chat_id(args[1], allow_groups)
+        if args and args[0] == "--test":
+            send(TEST_TEXT)
+            print("sent -- check that the test message arrived in YOUR chat before sending anything else")
+            return 0
         send(" ".join(args) if args else sys.stdin.read())
-    except (RuntimeError, ValueError) as exc:
+    except ValueError as exc:
+        sys.stderr.write("bad message: %s\n" % exc)
+        return 2
+    except RuntimeError as exc:
         sys.stderr.write("%s\n" % exc)
         return 1
     print("sent")
