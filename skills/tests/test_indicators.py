@@ -151,7 +151,7 @@ class ShortData(unittest.TestCase):
         rows.append(rows[-1])
         res = run_json("tech", csv_file(rows))
         self.assertEqual(res["자료"]["거래일"], 30)
-        self.assertTrue(any("겹쳐" in n for n in res["주의"]))
+        self.assertTrue(any("중복된 날짜" in n for n in res["주의"]))
 
 
 class CloseColumn(unittest.TestCase):

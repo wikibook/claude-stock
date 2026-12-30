@@ -61,7 +61,7 @@ def load(path, dcol, ccol):
         except OSError as e:
             die("파일을 열 수 없습니다: %s" % e)
     else:
-        die("글자 인코딩을 읽을 수 없습니다. UTF-8 CSV로 저장해 주세요.")
+        die("파일 인코딩을 해석할 수 없습니다. UTF-8 CSV로 저장한 뒤 다시 시도하세요.")
     head = text.split("\n", 1)[0]
     rows = list(csv.DictReader(text.splitlines(), delimiter="\t" if "\t" in head else ","))
     if not rows:
@@ -87,7 +87,7 @@ def load(path, dcol, ccol):
     notes = []
     adjusted = cc.strip().lower() in ADJ_CLOSE
     if not ccol and adjusted and any(n in cols for n in RAW_CLOSE):
-        notes.append("종가와 수정종가 열이 모두 있어 수정종가(%s)를 썼습니다. 원본 종가로 계산하려면 --close-col 종가 를 붙이세요." % cc)
+        notes.append("종가와 수정종가 열이 있어 수정종가(%s)를 사용했습니다. 조정 전 종가로 계산하려면 --close-col 종가 옵션을 지정하세요." % cc)
     if not adjusted:
         notes.append("'%s' 열이 분할·증자를 반영한 수정주가인지는 이 파일만으로 알 수 없습니다. 자료 제공처의 기준을 확인하세요." % cc)
     out, bad, dup = {}, 0, 0
@@ -99,9 +99,9 @@ def load(path, dcol, ccol):
         dup += d in out
         out[d] = c
     if bad:
-        notes.append("날짜나 종가를 읽지 못한 %d행을 뺐습니다(존재하지 않는 날짜, 빈 값, 0 이하 가격 포함). 거래일이 빠졌을 수 있습니다." % bad)
+        notes.append("유효하지 않은 날짜 또는 종가가 포함된 %d행을 제외했습니다(존재하지 않는 날짜, 빈 값, 0 이하 가격 포함). 일부 거래일이 누락되었을 수 있습니다." % bad)
     if dup:
-        notes.append("같은 날짜 %d행이 겹쳐 마지막 값을 썼습니다." % dup)
+        notes.append("중복된 날짜 %d행은 마지막 값을 사용했습니다." % dup)
     ds = sorted(out)
     meta = {"날짜 열": dc, "종가 열": cc, "수정주가": "수정종가 열 사용" if adjusted else "미확인(원본 종가 열)"}
     return ds, [out[d] for d in ds], notes, meta
@@ -157,7 +157,7 @@ def tech(a):
     ds, x, notes, meta = load(a.file, a.date_col, a.close_col)
     n = len(x)
     if n < 2:
-        die("쓸 수 있는 종가가 %d개뿐입니다." % n)
+        die("계산에 사용할 수 있는 유효 종가가 %d개뿐입니다." % n)
     periods = a.ma
     ma = {p: sma(x, p) for p in periods}
     r = rsi(x, 14)
@@ -207,15 +207,15 @@ def tech(a):
     need = [("%d일 이동평균" % p, p) for p in periods] + [("RSI", 15), ("MACD 시그널", 34), ("볼린저", 20)]
     short = ["%s(%d일 필요)" % (k, v) for k, v in need if n < v]
     if short:
-        notes.append("자료가 짧아 계산 불가: " + ", ".join(short))
+        notes.append("자료 부족으로 계산 불가: " + ", ".join(short))
     if not rsi_recent and n >= 15:
-        notes.append("최근 구간에 RSI를 계산할 수 있는 날이 없어 과매수·과매도 일수를 셀 수 없습니다.")
+        notes.append("최근 구간에 유효한 RSI 값이 없어 과매수·과매도 일수를 계산할 수 없습니다.")
     for (p, q), (k, c) in zip(zip(periods, periods[1:]), pairs.items()):
         old = [d for d, _ in c if d < start]
         if old:
-            notes.append("%s선 교차가 표시한 구간 앞에 %d번 더 있습니다(그중 마지막 %s). 모두 보려면 --recent %d을 붙이세요." % (k, len(old), old[-1], n))
+            notes.append("%s선 교차가 표시 범위 이전에 %d회 더 발생했습니다(마지막 교차일: %s). 전체 교차를 보려면 --recent %d 옵션을 지정하세요." % (k, len(old), old[-1], n))
         if q <= n and start < ds[q - 1]:
-            notes.append("%d일선은 %s부터 나와 그 전의 %s선 교차는 알 수 없습니다." % (q, ds[q - 1], k))
+            notes.append("%d일선은 %s부터 계산되므로 이전 %s선 교차는 확인할 수 없습니다." % (q, ds[q - 1], k))
     if n < 100:
         notes.append("거래일이 100일보다 적어 RSI·MACD가 증권사 화면과 다를 수 있습니다.")
     jumps = [ds[i] for i in range(1, n) if abs(x[i] / x[i - 1] - 1) > JUMP]
@@ -223,7 +223,7 @@ def tech(a):
         notes.append("하루에 %d%% 넘게 변한 날(%s)이 있습니다. 분할·증자 같은 기업행동이 반영되지 않은 원주가일 수도 있고 실제 급등락일 수도 있으니, 수정주가인지 확인하세요."
                      % (round(JUMP * 100), ", ".join(jumps[:5])))
     if ds[-1] < (datetime.date.today() - datetime.timedelta(days=7)).isoformat():
-        notes.append("마지막 자료일(%s)이 오늘보다 7일 이상 지났습니다. '지금'이 아니라 그날 기준의 상태입니다." % ds[-1])
+        notes.append("자료의 마지막 거래일(%s)로부터 7일 이상 경과했습니다. 계산 결과는 해당 거래일 기준입니다." % ds[-1])
     res["최근 구간"] = "%s부터 %d거래일" % (start, min(n, recent))
     res["교차일 변화율 설명"] = "교차일 종가에서 마지막 종가까지의 단순 변화율이며, 수수료·체결·매매 규칙을 포함한 전략 수익률이 아닙니다."
     res["주의"] = notes
@@ -246,13 +246,13 @@ def ratio(a):
                 res[name]["차이(%p)"] = round(diff, 2)
                 flag = gap > tol and diff > 1  # 0 근처에서는 상대 오차가 불안정하므로 %p 차이도 함께 본다
             if flag:
-                notes.append("%s 값이 %.1f%% 어긋납니다(표시 기준 %d%%, 오류 판정 기준은 아닙니다). %s" % (name, gap, tol, why))
+                notes.append("%s의 계산값과 입력값이 %.1f%% 차이 납니다(표시 기준 %d%%, 오류 판정 기준 아님). %s" % (name, gap, tol, why))
 
     per, pbr = a.per, a.pbr
     if a.eps is not None and a.eps <= 0:
-        notes.append("EPS가 0 이하라 PER은 의미가 없습니다.")
+        notes.append("EPS가 0 이하이므로 일반적인 PER 비교가 어렵습니다.")
         if a.eps < 0 and a.price:
-            notes.append("주가÷EPS를 그대로 나누면 %.1f이지만, 낮은 PER이 아니라 적자라는 표시입니다." % (a.price / a.eps))
+            notes.append("주가를 EPS로 나눈 값은 %.1f입니다. 낮은 PER이 아니라 적자(EPS 음수)를 의미합니다." % (a.price / a.eps))
         if a.bps and a.bps > 0:
             res["ROE 근사값(%)"] = round(a.eps / a.bps * 100, 1)
         per = None
@@ -260,10 +260,10 @@ def ratio(a):
         cmp("PER", a.price / a.eps, a.per, 2, "주가 기준일이나 EPS 기간이 다른지 확인하세요.")
         per = a.price / a.eps
     if per is not None and per <= 0:
-        notes.append("PER이 0 이하면 적자 기업일 수 있어 높고 낮음을 말할 수 없습니다.")
+        notes.append("PER이 0 이하이면 일반적인 PER 비교가 어렵습니다. EPS와 이익 기준을 확인하세요.")
         per = None
     if a.bps is not None and a.bps <= 0:
-        notes.append("BPS가 0 이하면 통상적인 PBR 비교가 의미를 갖기 어렵습니다(완전 자본잠식 가능성). 순이익과 자본을 직접 확인하세요.")
+        notes.append("BPS가 0 이하이면 일반적인 PBR 비교가 어렵습니다(완전 자본잠식 가능성). 순이익과 자기자본을 확인하세요.")
         pbr = None
     elif a.price and a.bps:
         cmp("PBR", a.price / a.bps, a.pbr, 2, "주가 기준일이나 BPS 시점이 다른지 확인하세요.")
@@ -322,9 +322,9 @@ def main():
     t = sub.add_parser("tech", help="일봉 CSV로 기술 지표 계산")
     t.add_argument("file")
     t.add_argument("--date-col")
-    t.add_argument("--close-col", help="종가 열 이름. 기본은 수정종가 계열을 먼저, 없으면 종가 계열을 고른다")
-    t.add_argument("--ma", type=ma_list, default=[5, 20, 60], help="기본 5,20,60. 이웃한 두 값으로 교차를 찾는다")
-    t.add_argument("--recent", type=int, help="교차와 상태를 살필 거래일 수. 기본은 60과 가장 긴 이동평균 기간 중 큰 값")
+    t.add_argument("--close-col", help="종가 열 이름. 기본적으로 수정종가 계열을 우선 선택하고, 없으면 종가 계열을 사용")
+    t.add_argument("--ma", type=ma_list, default=[5, 20, 60], help="기본값 5,20,60. 인접한 두 기간의 이동평균선 교차 탐색")
+    t.add_argument("--recent", type=int, help="교차와 지표 상태를 확인할 거래일 수. 기본값은 60과 최장 이동평균 기간 중 큰 값")
     r = sub.add_parser("ratio", help="PER·PBR·ROE 검산")
     for k in ("price", "eps", "bps", "per", "pbr", "roe"):
         r.add_argument("--" + k, type=finite)

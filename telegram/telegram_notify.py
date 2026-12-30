@@ -268,7 +268,7 @@ def _cmd_resolve(allow_groups):
     for chat_id, chat in chats.items():
         print("  %-16s %s" % (chat_id, _describe(chat)))
     print("")
-    print("pick YOUR chat and save it with:")
+    print("select your chat ID and save it with:")
     print("  python telegram_notify.py --set-chat-id <id>")
     if not allow_groups:
         print("(groups and channels are hidden; add --allow-groups to list them)")
@@ -297,7 +297,7 @@ def _cmd_set_chat_id(chat_id, allow_groups):
     _write_config(cfg)
     print("chat_id: %s  (%s)" % (chat_id, _describe(chat)))
     print("saved to %s" % CONFIG_PATH)
-    print("now send a test message:  python telegram_notify.py --test")
+    print("send a test message: python telegram_notify.py --test")
     return 0
 
 
@@ -314,7 +314,7 @@ def main(argv):
             return _cmd_set_chat_id(args[1], allow_groups)
         if args and args[0] == "--test":
             send(TEST_TEXT)
-            print("sent -- check that the test message arrived in YOUR chat before sending anything else")
+            print("sent -- verify that the test message reached your intended chat before sending other messages")
             return 0
         send(" ".join(args) if args else sys.stdin.read())
     except ValueError as exc:

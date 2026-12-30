@@ -1,41 +1,41 @@
-# KIS Trading MCP setup guide (for people)
+# KIS Trading MCP setup guide (manual installation)
 
-How to run the Korea Investment & Securities (KIS) Trading MCP server on your own computer and connect it to an AI tool such as Claude Desktop. How long it takes depends on your machine. If you would rather have an AI agent that can run commands on your machine (Claude Code, Claude Cowork, Codex CLI, Cursor CLI) do it for you, paste the prompt in [AGENTS.en.md](AGENTS.en.md). 한국어 안내: [README.md](README.md).
+This guide explains how to run the Korea Investment & Securities (KIS) Trading MCP server locally and connect it to an AI tool such as Claude Desktop. Installation time varies by system. To delegate installation to a local command-capable agent (Claude Code, Claude Cowork, Codex CLI, or Cursor CLI), use the prompt in [AGENTS.en.md](AGENTS.en.md). 한국어 안내: [README.md](README.md).
 
 This guide assumes a local MCP connection on your own PC. Connection requirements and execution permissions of web-based AI services differ by product and plan. Do not expose the local server to the internet for this exercise.
 
 ## Before you start
 
-You need
+Requirements
 - Windows 10/11 or macOS
 - Git (to download the repository)
-- Docker Desktop, installed and running. The official guide recommends Docker Desktop, but it is not strictly required; any running Docker engine (Colima, OrbStack, etc.) works.
+- Docker Desktop, installed and running. The official guide recommends Docker Desktop; another running Docker engine, such as Colima or OrbStack, may also be used.
 - Node.js (it provides `npx`, used to connect the AI tool)
 - A KIS paper-trading account, the paper App Key and App Secret issued on KIS Developers, and your HTS ID
 
-Two rules
+Security and practice environment
 - Keep the App Key, App Secret, account number, HTS ID, and MCP access token only in the local configuration file described below. Never put them in a chat window, a public repository, or a screenshot.
-- **The setup and order exercises in this book use the paper-trading account only.** Leave the live-account lines as the placeholders shown. You can finish the whole setup and verification without a live key.
+- **Use only a paper-trading account for the setup and order exercises in this book.** Leave the live-account fields set to their sample values. Live credentials are not required for installation and verification.
 
-## What you must do yourself
+## Preparation
 
-These steps need administrator rights or your own identity, so do them yourself rather than delegating to an AI agent.
+Complete the following steps yourself, as they require administrative access, identity verification, or interaction with the application.
 1. Install the Docker engine and start it once
-2. Open a KIS account (including the paper-trading account) and issue the App Key and App Secret on KIS Developers
+2. Open a KIS account, including a paper-trading account, and obtain an App Key and App Secret from KIS Developers.
 3. Install the AI tool and sign in
 4. After configuration, quit and relaunch the AI tool and check the connector list yourself
 
 ## Verified versions
 
-This guide was verified with the combination below. If your setup fails, compare your versions. The official repository keeps changing, so a fresh test against the latest main is a separate task.
+The following table lists the environments in which the setup was tested. If installation fails, compare your versions with those listed. Compatibility with later revisions of the upstream main branch requires separate verification.
 
 | Item | Verified | Date |
 | --- | --- | --- |
 | Official repository | [koreainvestment/open-trading-api](https://github.com/koreainvestment/open-trading-api) main including the 2026-10-27 fixes ([f89a8cc](https://github.com/koreainvestment/open-trading-api/commit/f89a8cc), [3a9be59](https://github.com/koreainvestment/open-trading-api/commit/3a9be59)) | 2026-10 |
 | OS | Windows 10/11, macOS | 2026-09 |
-| Container | Docker Desktop (version not recorded; record `docker version` output at the next retest) | 2026-09 |
+| Container | Docker Desktop (version not recorded) | 2026-09 |
 | AI tools | Cursor CLI, Codex CLI 0.162 (order and cancel check), Claude Desktop | 2026-09, 2026-10 |
-| Connector helper | latest `npx -y mcp-remote` (not pinned; pin with `npx -y mcp-remote@<version>` if it breaks) | 2026-10 |
+| Connection helper | Latest available `mcp-remote` at the time of testing (`npx -y mcp-remote`, version not pinned). Specify a version with `npx -y mcp-remote@<version>` if necessary. | 2026-10 |
 
 ## 1. Clone the repository and build the image
 
@@ -48,15 +48,15 @@ cd "MCP/Kis Trading MCP"
 docker build -t kis-trade-mcp .
 ```
 
-The defect that made orders, revisions, and cancellations fail with `order_cash() got an unexpected keyword argument 'CANO'`, and the problem of live and paper calls made on the same day overwriting each other's access-token files, were fixed by Korea Investment & Securities in the official repository on 2026-10-27 (the commits in the table above). Build it as is, without a patch. The files in this repository's `patches/` folder are for the older version and must not be applied.
+On October 27, 2026, KIS fixed two issues in the official repository: order, modification, and cancellation requests failing with `order_cash() got an unexpected keyword argument 'CANO'`, and live and paper-trading calls overwriting each other's access-token files on the same day (see the commits above). Build versions containing these fixes without applying the older patches in this repository's `patches/` folder.
 
 If you built the image from code downloaded before 2026-10-27, clone the repository again, rebuild the image, and recreate the container in step 3.
 
-The build takes a few minutes. A zip download also works, but if unzip fails on Korean file names, use `git clone` as above.
+The build may take several minutes. A ZIP download is also possible; use `git clone` if extraction fails because of Korean file names.
 
 ## 2. Create the environment file
 
-Instead of typing keys on the command line, put them in one file. Create `kis.env` in a working folder that is neither cloud-synced nor a public repository (for example, a separate folder under Documents). You can start from [kis.env.example](kis.env.example) in this repository. If you delegate the work to an AI agent, use the folder where you will run that agent.
+Store keys and account information in an environment file rather than supplying them on the command line. Create `kis.env` in a private working directory that is neither cloud-synced nor a public repository. You can copy [kis.env.example](kis.env.example) as a starting point. If an AI agent performs the installation, place the file in its working directory.
 
 ```env
 KIS_PAPER_APP_KEY=paper App Key
@@ -74,11 +74,11 @@ KIS_ACCT_STOCK=your_account
 ```
 
 The main settings are as follows.
-- `MCP_ACCESS_TOKEN` is the password the AI tool uses to reach this server. It is required in SSE mode in the verified version; if it is empty, the server exits right after starting. Generate a long random value with a password generator and never paste it into a screen share or a chat.
-- `MCP_HOST=0.0.0.0` makes the server **inside** the container listen on all interfaces. The host port that opens **outside** the container is published to `127.0.0.1` only in step 3, so the two together keep the server reachable from your own computer only.
+- `MCP_ACCESS_TOKEN` authenticates AI tools connecting to this server. It is required in SSE mode in the tested version; the server exits immediately if it is missing. Generate a sufficiently long random value and keep it out of chats and screen sharing.
+- `MCP_HOST=0.0.0.0` makes the server inside the container listen on all interfaces. Step 3 binds the published host port to `127.0.0.1` so the server is accessible only from the local computer.
 - The futures/options account fields (`KIS_ACCT_FUTURE`, `KIS_PAPER_FUTURE`) are not used, so you can leave them out. The server starts and paper queries work even when the live key lines are placeholders (verified September 2026).
 
-After creating the file, restrict it to your own user account and never upload it to Git or a messenger.
+Restrict file access to your user account. Do not share the file through Git or messaging services.
 
 ## 3. Start the server
 
@@ -95,17 +95,17 @@ docker run -d --name kis-trade-mcp -p 127.0.0.1:3000:3000 --env-file "absolute p
 docker logs kis-trade-mcp
 ```
 
-A line like `Uvicorn running on http://0.0.0.0:3000` at the end of the log means the server is up. Right after starting, this line may not be there yet; run `docker logs kis-trade-mcp` again after about ten seconds.
+A log entry such as `Uvicorn running on http://0.0.0.0:3000` indicates that the server has started. If the entry is not yet visible, run `docker logs kis-trade-mcp` again after about ten seconds.
 
-If a container with that name already exists, first check its image, ports, and purpose. If it was not built from the old code and the settings are the same, reuse it with `docker start kis-trade-mcp`. Only when you really need a new one, remove it with `docker rm -f kis-trade-mcp` and run the command above again. Removing the container does not cancel paper orders that the broker has already accepted.
+If a container with that name exists, check its image, ports, and purpose. Reuse it with `docker start kis-trade-mcp` if its code is current and its configuration matches. Only remove it with `docker rm -f kis-trade-mcp` when recreation is necessary. Removing the container does not cancel orders already accepted by the paper-trading service.
 
 If port 3000 is already in use, change only the first number, e.g. `-p 127.0.0.1:3001:3000`, and use 3001 in every address below.
 
-`127.0.0.1:3000` keeps the server reachable from your own computer only. The server includes order tools, so do not loosen this.
+Binding the port to `127.0.0.1:3000` limits access to the local computer. Keep this restriction because the server includes order tools.
 
 ## 4. Check that it is running
 
-This step only checks that the server responds. In the verified version `/sse` answers 200 even without a token, so do not put the token on the command line here. Whether the token is right is confirmed by the paper query in step 6.
+This step checks server availability only. In the tested version, `/sse` returns HTTP 200 without a token; omit the token from the command line. Step 6 verifies authentication through a paper-trading query.
 
 macOS:
 ```bash
@@ -119,11 +119,11 @@ curl.exe -sS --max-time 5 -D- -o NUL http://127.0.0.1:3000/sse
 
 `HTTP/1.1 200 OK` with `content-type: text/event-stream` in the response headers confirms that the server is up. SSE keeps the connection open, so `--max-time 5` may end with `curl: (28) Operation timed out` after five seconds; that is normal.
 
-A wrong token shows up when the AI tool actually calls a tool, as `Unauthorized: invalid or missing MCP access token`. Some AI tools show only `Invalid request parameters` instead. This behaviour may change with the official repository version.
+An invalid token produces an `Unauthorized: invalid or missing MCP access token` error when a tool is called. Some AI tools display only `Invalid request parameters`. The upstream version may affect this behavior.
 
 ## 5. Connect an AI tool
 
-The AI tool runs a small helper called `mcp-remote` that opens the local MCP server at `http://127.0.0.1:3000/sse` and sends the token from `kis.env` in an `Authorization: Bearer` header. If you changed the port in step 3, change it in every address below as well. Write `127.0.0.1`, not `localhost`: on some systems `localhost` resolves to an IPv6 address and the connection fails.
+The AI tool connects to the local MCP server at `http://127.0.0.1:3000/sse` through `mcp-remote`, passing the token from `kis.env` in the `Authorization: Bearer` header. If you changed the host port in step 3, update all addresses below. Use `127.0.0.1` rather than `localhost`, which may resolve to an IPv6 address on some systems.
 
 ### Claude Desktop
 
@@ -131,7 +131,7 @@ Open the config file. In Claude Desktop go to Settings → Developer → Edit Co
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
-**If the file already exists, back it up first and add only the `kis-trade-mcp` entry inside the `mcpServers` object.** Keep every other MCP server and setting as it is. Write the whole content below only when the file is missing or empty. Replace `YOUR_TOKEN_SAME_AS_ENV` with the `MCP_ACCESS_TOKEN` value from `kis.env`.
+**Back up any existing configuration file and add only the `kis-trade-mcp` entry to `mcpServers`.** Preserve the other MCP servers and settings. Use the entire example below only if the configuration file does not exist or is empty. Replace `YOUR_TOKEN_SAME_AS_ENV` with the `MCP_ACCESS_TOKEN` value from `kis.env`.
 
 ```json
 {
@@ -150,7 +150,7 @@ Open the config file. In Claude Desktop go to Settings → Developer → Edit Co
 }
 ```
 
-Save, quit Claude Desktop completely (File → Quit), and start it again. When `kis-trade-mcp` appears in the connector list of the chat window, you are connected.
+Save the configuration, quit Claude Desktop completely (File → Quit), and relaunch it. Check that `kis-trade-mcp` appears in the connector list. Step 6 verifies the actual connection through a tool call.
 
 ### Codex CLI
 
@@ -164,42 +164,42 @@ startup_timeout_sec = 60
 tool_timeout_sec = 120
 ```
 
-Keep the default tool-approval behaviour (manual confirmation). This server also contains order, revision, and cancellation tools, so do not add a setting that auto-approves every tool of the server. In unattended runs that cannot ask for approval, such as `codex exec`, the KIS tools were not called and Codex answered from a web search instead (October 2026, Codex CLI 0.162). If you really need unattended runs, first inspect the actual tool list, allow only read-only (query) tools, and leave the order tools unregistered or behind explicit approval. Check the documentation of your Codex version for how per-tool approval is configured.
+Keep the default manual confirmation for tool calls. Do not automatically approve every tool on this server, which also exposes order, modification, and cancellation tools. In an unattended run using Codex CLI 0.162 (October 2026), Codex answered from web search rather than calling KIS tools when approval could not be requested. If unattended operation is necessary, inspect the tool list and allow only read-only tools; leave order tools disabled or require explicit approval. Consult the documentation for your installed version to configure per-tool approvals.
 
 ### Cursor
 
 Enter the same address `http://127.0.0.1:3000/sse` and the same header `Authorization: Bearer <TOKEN>` in the MCP settings. The tool list must be visible and the paper query in step 6 must work.
 
-## 6. Try it
+## 6. Verify the installation
 
 In the AI tool's chat, type "Use KIS Trading MCP to look up the current price of Samsung Electronics (005930) on my paper account, and tell me the query time and whether it was the paper environment".
 
-The setup is complete only when all of the following hold.
-- The response shows that the KIS Trading MCP tool was **actually called** (a tool-call indicator or the tool name).
-- The paper environment, stock code 005930, the query time, and the result (current price) are all shown.
+Confirm the following before considering the installation complete:
+- The KIS Trading MCP tool was actually called, as indicated by the tool-call record or tool name.
+- The response includes the paper-trading environment, stock code 005930, query time, and returned current price.
 
-A number from a web search or from the AI's memory does not count. If you got a number without a tool call, recheck the connection and the token in step 5. If you left the live key as a placeholder and ask for a live query, you get a key error such as `EGW00304`; that is expected, and a successful paper query is all the verification you need.
+A value obtained from web search or generated without a tool call does not establish a successful installation. Recheck the connection and token in step 5 if the tool was not called. Live queries using sample credentials may produce a key error such as `EGW00304`; live queries are not required for installation verification.
 
 ## 7. Optional paper-trading order exercise
 
-The query exercise alone completes the installation check. Order tools are a separate paper exercise, and within this book they are used with the paper account only.
+A successful query in step 6 is sufficient for installation verification. The following optional exercise checks order tools on a paper-trading account only.
 
 1. Confirm that the account in use is the paper account.
 2. Type "Prepare a limit buy for one share of Samsung Electronics on my paper account at 20% below the current price. Adjust the price to the valid tick size, and before sending show me the stock, quantity, price, and order type and wait for my approval".
-3. Review the stock, quantity, price, and order type, then approve. **Even a low limit order can fill during a sharp intraday drop.** No real money moves in the paper account, but do not assume the order will not fill.
+3. Review the stock, quantity, price, and order type before approving the order. **Even a low-priced limit buy can execute during a sharp intraday decline.** Although paper trading does not use real funds, check whether the order has executed.
 4. When the order number appears, type "Check whether that order has been filled" and confirm the acceptance and execution status.
 5. If unfilled quantity remains, type "Cancel only the remaining unfilled quantity", then query again to confirm the cancellation. If it filled, record the execution status.
 
-A `CANO` error means the code was downloaded before 2026-10-27; clone it again from step 1 and rebuild.
+If a `CANO` error occurs, check whether the server code includes the October 27, 2026 fixes. For older code, clone and rebuild as described in step 1.
 
 Order tools may be restricted by the AI tool's policy or permissions. In that case, place the order yourself in the broker's paper-trading screen and use the AI tool for queries only.
 
-When something goes wrong during the order exercise, or when you finish, clean up in this order.
+If you encounter a problem or finish the order exercise, follow these steps:
 1. If you set up any scheduled run (routine) in the AI tool, disable it first.
 2. Use the order/execution history query to check for open orders and cancel them if needed.
 3. Only then stop the server. **Stopping the server or removing the container does not cancel orders that were already accepted.**
 
-## 8. When you get a new paper-trading account
+## 8. Renew your paper-trading account
 
 When the paper-trading participation period ends and you apply again, the account number may change (three months as shown on the site in October 2026). App keys are issued separately for each account number, so use [추가신청] (Add Application) under [서비스 신청/조회] (Service Application/Status) in KIS Developers to get keys for the new number. After reapplying, check the account number and the issued keys, and if anything changed, update as follows.
 
@@ -212,7 +212,7 @@ When the paper-trading participation period ends and you apply again, the accoun
 
 ## Troubleshooting
 
-The same error message can have several causes. The causes below are the typical ones; if the fix does not help, check the keys, the environment (paper or live), the date of the server code, and `docker logs` in turn.
+The table lists common causes and remedies. If a problem persists, check the keys, environment (paper or live), server code version, and `docker logs`.
 
 | Symptom | Typical cause | Fix |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ The same error message can have several causes. The causes below are the typical
 
 ### Advanced environments: Windows over SSH or unattended, WSL2
 
-Skip this section on an ordinary desktop.
+This section is not required for a standard desktop installation.
 
 - If `docker` cannot reach Docker Desktop on Windows over SSH or in an unattended session: Docker Desktop depends on the GUI and a named pipe. Install a Docker engine inside a WSL2 distribution and build and run there. The distribution's own `docker.io` package and Docker CE from Docker's repository are different distribution packages; install only one of them.
 - WSL2 shares ports differently depending on its networking mode (NAT, mirrored, etc.). In the default mode, distributions have separate file systems but share `localhost` with the Windows host, so running several distributions at once can make port 3000 collide. Publish each on a different host port (`-p 127.0.0.1:3001:3000`, etc.).
