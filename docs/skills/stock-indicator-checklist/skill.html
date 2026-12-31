@@ -17,6 +17,23 @@
 <main class="page">
 <article>
 <h1 id="지표-해석분석-체크리스트">지표 해석·분석 체크리스트</h1>
+<details class="toc-inline" aria-label="목차"><summary>목차</summary>
+<ul>
+<li><a href="#요청-유형">요청 유형</a></li>
+<li><a href="#외부-도구를-쓸-때">외부 도구를 쓸 때</a></li>
+<li><a href="#해석-절차">해석 절차</a><ul>
+<li><a href="#1-입력-확인">1. 입력 확인</a></li>
+<li><a href="#2-수치-검산">2. 수치 검산</a></li>
+<li><a href="#3-개별-지표-해석">3. 개별 지표 해석</a></li>
+<li><a href="#4-지표-종합-해석">4. 지표 종합 해석</a></li>
+<li><a href="#5-추가-확인-항목">5. 추가 확인 항목</a></li>
+</ul>
+</li>
+<li><a href="#답변-형식">답변 형식</a></li>
+<li><a href="#매매-판단-요청">매매 판단 요청</a></li>
+<li><a href="#시세-파일-계산">시세 파일 계산</a></li>
+</ul>
+</details>
 <p>사용자가 제공한 주식 지표의 의미와 해석상의 한계를 설명한다. 투자 판단에 필요한 근거를 제공하되 특정 종목의 매수·매도를 권하지 않는다.</p>
 <h2 id="요청-유형">요청 유형</h2>
 <ul>
@@ -106,7 +123,7 @@ python scripts/indicators.py tech 시세.csv --recent 60 --json
 </ul>
 </aside>
 </main>
-<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 2026-12-31 생성 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2026-12-31 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
   const pre = code.parentElement, t = document.documentElement.lang == "en" ? {"copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.", "copy_fail": "Copy failed. Select the text and copy it manually."} : {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};

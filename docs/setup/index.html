@@ -17,6 +17,32 @@
 <main class="page">
 <article>
 <h1 id="kis-trading-mcp-설치-및-연결-가이드">KIS Trading MCP 설치 및 연결 가이드</h1>
+<details class="toc-inline" aria-label="목차"><summary>목차</summary>
+<ul>
+<li><a href="#시작하기-전에">시작하기 전에</a></li>
+<li><a href="#설치-전에-직접-진행할-작업">설치 전에 직접 진행할 작업</a></li>
+<li><a href="#확인된-버전">확인된 버전</a></li>
+<li><a href="#1-저장소-받기와-이미지-만들기">1. 저장소 받기와 이미지 만들기</a></li>
+<li><a href="#2-환경-변수-파일-만들기">2. 환경 변수 파일 만들기</a></li>
+<li><a href="#3-mcp-서버-실행">3. MCP 서버 실행</a></li>
+<li><a href="#4-서버-실행-확인">4. 서버 실행 확인</a></li>
+<li><a href="#5-ai-도구에-연결하기">5. AI 도구에 연결하기</a><ul>
+<li><a href="#클로드-데스크톱claude-desktop">클로드 데스크톱(Claude Desktop)</a></li>
+<li><a href="#codex-cli">Codex CLI</a></li>
+<li><a href="#cursor">Cursor</a></li>
+</ul>
+</li>
+<li><a href="#6-동작-확인">6. 동작 확인</a></li>
+<li><a href="#7-선택-실습-모의-주문자동-설치-범위-밖">7. 선택 실습: 모의 주문(자동 설치 범위 밖)</a></li>
+<li><a href="#8-모의투자-계좌-갱신">8. 모의투자 계좌 갱신</a></li>
+<li><a href="#문제가-생겼을-때">문제가 생겼을 때</a><ul>
+<li><a href="#windows-ssh무인-세션-및-wsl2">Windows SSH·무인 세션 및 WSL2</a></li>
+</ul>
+</li>
+<li><a href="#보안">보안</a></li>
+<li><a href="#참고">참고</a></li>
+</ul>
+</details>
 <p>한국투자증권 KIS Trading MCP 서버를 PC에 설치하고 클로드 데스크톱(Claude Desktop) 등의 AI 도구에 연결하는 방법입니다. 설치와 실습에는 모의투자 계좌만 사용합니다. 설치 시간은 사용 환경에 따라 달라집니다. English version: <a href="index.en.html">README.en.md</a>.</p>
 <aside class="callout tip" aria-label="안내">
 <p class="kind">안내</p>
@@ -117,7 +143,7 @@ docker build -t kis-trade-mcp .
 <p>2026년 10월 27일 이전 코드로 이미지를 빌드했다면 저장소를 다시 내려받아 이미지를 빌드하고 3단계에서 컨테이너를 재생성합니다.</p>
 <p>이미지를 처음 빌드하면 몇 분 걸릴 수 있습니다. 저장소를 ZIP으로 내려받아 압축을 풀 수도 있지만 한글 파일명 문제가 발생하면 <code>git clone</code>을 사용합니다.</p>
 <h2 id="2-환경-변수-파일-만들기">2. 환경 변수 파일 만들기</h2>
-<p>키와 계좌 정보는 명령줄에 입력하지 않고 환경 변수 파일에 저장합니다. 클라우드 동기화 폴더나 공개 저장소 밖의 작업 폴더에 <code>kis.env</code> 파일을 생성한 뒤 아래 항목을 입력합니다. 예시 파일을 이용하려면 <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example">kis.env.example 원본 보기</a> 또는 <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example">다운로드</a>를 선택합니다. 내려받은 파일은 <code>kis.env</code>로 이름을 바꾼 뒤 편집하고, 파일 이름 끝에 <code>.txt</code>가 붙지 않았는지 확인합니다. AI 에이전트에게 설치를 맡기는 경우 에이전트를 실행할 작업 폴더에 파일을 저장합니다.</p>
+<p>키와 계좌 정보는 명령줄에 입력하지 않고 환경 변수 파일에 저장합니다. 클라우드 동기화 폴더나 공개 저장소 밖의 작업 폴더에 <code>kis.env</code> 파일을 생성한 뒤 아래 항목을 입력합니다. 예시 파일을 이용하려면 <a href="https://github.com/wikibook/claude-stock/blob/main/setup/kis.env.example">kis.env.example 원본 보기</a> 또는 <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example">다운로드</a>를 선택합니다. 브라우저가 내용을 화면에 표시하면 '다른 이름으로 저장'으로 저장합니다. 내려받은 파일은 <code>kis.env</code>로 이름을 바꾼 뒤 편집하고, 파일 이름 끝에 <code>.txt</code>가 붙지 않았는지 확인합니다. AI 에이전트에게 설치를 맡기는 경우 에이전트를 실행할 작업 폴더에 파일을 저장합니다.</p>
 <pre tabindex="0"><code class="language-env">KIS_PAPER_APP_KEY=모의용 App Key
 KIS_PAPER_APP_SECRET=모의용 App Secret
 KIS_HTS_ID=HTS 아이디
@@ -208,6 +234,7 @@ tool_timeout_sec = 120
 <li>응답값(현재가)이 있는지, 오류가 없는지</li>
 </ul>
 <p>하나라도 확인하지 못했다면 설치 완료로 보지 않습니다. 웹 검색 결과나 AI가 추정한 값은 설치 검증 결과로 인정하지 않습니다. 실제 도구 호출이 확인되지 않으면 5단계의 연결 설정과 토큰을 확인합니다. 실전 계좌 항목에 예시 값을 입력한 상태에서 실전 조회를 요청하면 <code>EGW00304</code> 등의 오류가 발생할 수 있습니다. 설치 검증에는 실전 조회가 필요하지 않습니다.</p>
+<p>AI 에이전트에게 설치를 맡긴 경우의 판정 기준은 다음과 같습니다. 선택한 AI 호스트에서 실제 MCP 조회 도구를 호출하지 못했다면 서버 응답만 확인한 상태입니다. 인증 및 조회 검증, 호스트 연동 검증은 '사용자 확인 필요'로 표시하고 호스트를 다시 실행한 뒤 6단계를 직접 진행합니다. 독립 MCP 클라이언트로 호출이 확인된 경우에는 두 항목을 각각 판정할 수 있습니다.</p>
 <h2 id="7-선택-실습-모의-주문자동-설치-범위-밖">7. 선택 실습: 모의 주문(자동 설치 범위 밖)</h2>
 <p>설치 검증은 6단계의 조회 실습으로 완료됩니다. 자동 설치 프롬프트로는 이 단계까지 실행하지 않습니다. 독자가 모의 환경을 직접 확인하고 각 주문·취소를 별도로 승인할 경우에만 진행합니다. 주문 기능을 확인하려면 모의투자 계좌에서 다음 실습을 별도로 진행합니다.</p>
 <ol>
@@ -360,7 +387,7 @@ tool_timeout_sec = 120
 </ul>
 </aside>
 </main>
-<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 2026-12-31 생성 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2026-12-31 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
   const pre = code.parentElement, t = document.documentElement.lang == "en" ? {"copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.", "copy_fail": "Copy failed. Select the text and copy it manually."} : {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};

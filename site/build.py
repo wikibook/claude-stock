@@ -15,7 +15,7 @@ import sys
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 import markdown
 
@@ -28,11 +28,11 @@ PAIRS = {"README.md": "README.en.md"}  # 한국어 ↔ 영어 쌍(같은 폴더 
 
 TEXT = {
     "ko": {"lang_name": "한국어", "nav": [("skills/", "클로드 스킬"), ("setup/", "KIS Trading MCP"), ("telegram/", "텔레그램 알림")],
-           "source": "GitHub에서 원본 보기", "footer": "《{site}》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · {date} 생성",
+           "source": "GitHub에서 원본 보기", "footer": "《{site}》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 {date} 기준",
            "copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.",
            "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다.", "tip": "안내", "toc": "목차"},
     "en": {"lang_name": "English", "nav": [("skills/", "Claude Skills (Korean)"), ("setup/", "KIS Trading MCP"), ("telegram/", "Telegram alerts")],
-           "source": "View the source on GitHub", "footer": "Companion material for {site} (Wikibooks) · For education only; not official material · Use a paper-trading account only · Built {date}",
+           "source": "View the source on GitHub", "footer": "Companion material for {site} (Wikibooks) · For education only; not official material · Use a paper-trading account only · Source as of {date}",
            "copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.",
            "copy_fail": "Copy failed. Select the text and copy it manually.", "tip": "Tip", "toc": "Contents"},
 }
@@ -92,12 +92,16 @@ CALLOUT = "callout-6f1c2b-%d"  # 본문에 나올 수 없는 토큰
 
 
 def sources() -> list:
-    """공개할 Markdown: git이 추적하는 파일 중 PUBLISH_DIRS 아래 것만. 추적되지 않은 메모는 사이트에 들어가지 않습니다."""
+    """공개할 Markdown: git이 추적하는 파일 중 PUBLISH_DIRS 아래 것만. 추적되지 않은 메모는 사이트에 들어가지 않습니다.
+    git 목록을 얻지 못하면 폴더를 뒤지지 않고 빌드를 중단합니다(SystemExit)."""
     try:
         files = subprocess.run(["git", "ls-files", "-z", "--", "*.md"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
-    except (OSError, subprocess.CalledProcessError):
-        files = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.md")]
-    return sorted(f for f in files if f and f.startswith(PUBLISH_DIRS))
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise SystemExit(f"git 추적 파일 목록을 얻지 못해 빌드를 중단합니다({e}). git 저장소 안에서 실행합니다.")
+    files = sorted(f for f in files if f and f.startswith(PUBLISH_DIRS) and not (ROOT / f).is_symlink() and (ROOT / f).is_file())
+    if "README.md" not in files:
+        raise SystemExit("README.md가 추적 파일 목록에 없어 빌드를 중단합니다.")
+    return files
 
 
 def out_path(md: str) -> str:
@@ -206,21 +210,21 @@ def fix_links(body: str, src: str, dst: str, pages: dict, warn: list) -> str:
         href = m.group(1)
         if re.match(r"^(https?:|mailto:|#)", href):
             return m.group(0)
-        path, _, frag = href.partition("#")
-        path = unquote(path)
+        u = urlsplit(href)
+        path, tail = unquote(u.path), ("?" + u.query if u.query else "") + ("#" + u.fragment if u.fragment else "")
         target = os.path.normpath(os.path.join(os.path.dirname(src), path)).replace(os.sep, "/") if path else src
         if target.startswith("../") or target.startswith("/"):
             warn.append(f"{src}: 저장소 밖 링크 {href}")
             return m.group(0)
         if target in pages:
-            new = os.path.relpath(pages[target], os.path.dirname(dst) or ".").replace(os.sep, "/") + ("#" + frag if frag else "")
+            new = os.path.relpath(pages[target], os.path.dirname(dst) or ".").replace(os.sep, "/") + tail
         elif (ROOT / target).is_dir():
-            new = f"{REPO}/tree/main/{target.rstrip('/')}"
+            new = f"{REPO}/tree/main/{target.rstrip('/')}" + tail
         else:
             if not (ROOT / target).exists():
                 warn.append(f"{src}: 없는 파일 링크 {href}")
-            raw = target.endswith((".zip", ".csv", ".example", ".txt"))
-            new = f"https://raw.githubusercontent.com/wikibook/claude-stock/main/{target}" if raw else f"{REPO}/blob/main/{target}"
+            raw = target.endswith((".zip", ".csv", ".example", ".txt")) and not u.fragment  # 줄 앵커(#L3)가 있으면 GitHub 보기 주소
+            new = f"https://raw.githubusercontent.com/wikibook/claude-stock/main/{target}" if raw else f"{REPO}/blob/main/{target}" + tail
         return f'href="{new}"'
     return re.sub(r'href="([^"]+)"', fix, body)
 
@@ -252,10 +256,11 @@ def check(out_dir: Path, pages: dict) -> list:
         for href in p.hrefs:
             if re.match(r"^(https?:|mailto:)", href):
                 continue
-            path, _, frag = href.partition("#")
-            target = os.path.normpath(os.path.join(os.path.dirname(dst), unquote(path))).replace(os.sep, "/") if path else dst
-            if path.endswith("/") or path == "":
-                target = (target.rstrip("/") + "/index.html").lstrip("./") if path else target
+            u = urlsplit(href)
+            path, frag = unquote(u.path), u.fragment
+            target = os.path.normpath(os.path.join(os.path.dirname(dst), path)).replace(os.sep, "/") if path else dst
+            if path.endswith("/"):
+                target = (target.rstrip("/") + "/index.html").lstrip("./")
             if target not in parsed:
                 problems.append(f"{dst}: 없는 페이지 링크 {href}")
             elif frag and unquote(frag) not in parsed[target].ids:
@@ -276,7 +281,7 @@ def build(out_dir: Path) -> list:
     if len(set(pages.values())) != len(pages):
         return ["출력 경로가 겹칩니다: " + str(sorted(pages.values()))]
     warn = []
-    date = datetime.date.today().isoformat()
+    date = source_date(srcs)
     (out_dir / ".nojekyll").write_text("")
     shutil.copy(ROOT / "site" / "style.css", out_dir / "style.css")
 
@@ -290,6 +295,9 @@ def build(out_dir: Path) -> list:
         if toc:  # 본문 안의 '목차' 절은 오른쪽 패널로 대신합니다(원본 Markdown은 그대로)
             body = re.sub(r'<h2 id="(목차|contents|table-of-contents)">.*?</h2>\s*<(ol|ul)>.*?</\2>\s*', "", body, count=1, flags=re.S)
             toc = re.sub(r'<li><a href="#(목차|contents|table-of-contents)">[^<]*</a></li>\s*', "", toc, count=1)
+            # 좁은 화면용 접는 목차는 본문 제목 바로 아래에
+            inline = toc.replace('<aside class="toc"', '<details class="toc-inline"').replace("</aside>", "</details>").replace("<p>", "<summary>", 1).replace("</p>", "</summary>", 1)
+            body = re.sub(r"(</h1>\s*)", lambda m: m.group(1) + inline + "\n", body, count=1)
         body = body.replace("<table>", '<div class="table" tabindex="0"><table>').replace("</table>", "</table></div>")
         body = body.replace("<pre>", '<pre tabindex="0">')  # 가로 스크롤 영역을 키보드로도 움직일 수 있게
         body = fix_links(body, src, dst, pages, warn)
@@ -298,7 +306,12 @@ def build(out_dir: Path) -> list:
             body = re.sub(r"<p>웹 페이지:.*?</p>\n?", "", body, count=1)  # 사이트 자신을 가리키는 줄은 뺍니다
         root = os.path.relpath(".", os.path.dirname(dst) or ".").replace(os.sep, "/")
         root = "" if root == "." else root + "/"
-        nav = "".join(f'<a href="{root}{h}"{" aria-current=\"page\"" if dst.startswith(h) else ""}>{html.escape(n)}</a>' for h, n in t["nav"])
+        items = []
+        for h, n in t["nav"]:
+            target = h + ("index.en.html" if lang == "en" and (h + "README.en.md") in pages else "")
+            current = ' aria-current="page"' if dst.split("/")[0] == h.rstrip("/") else ""
+            items.append(f'<a href="{root}{target}"{current}>{html.escape(n)}</a>')
+        nav = "".join(items)
         # 같은 폴더의 한국어 ↔ 영어 문서 쌍이 있으면 전환 링크를 둡니다
         p = Path(src)
         other = p.parent / (PAIRS.get(p.name) or next((k for k, v in PAIRS.items() if v == p.name), ""))
@@ -313,22 +326,44 @@ def build(out_dir: Path) -> list:
     return warn + check(out_dir, pages)
 
 
+def source_date(srcs: list) -> str:
+    """공개 대상 원본을 마지막으로 바꾼 커밋의 날짜. 같은 원본이면 어느 날 다시 만들어도 같은 HTML이 나옵니다."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *srcs], cwd=ROOT, capture_output=True, check=True).stdout.decode().strip()
+    except (OSError, subprocess.CalledProcessError):
+        out = ""
+    return out or datetime.date.today().isoformat()
+
+
 def _js(t: dict) -> str:
     import json
     return json.dumps({k: t[k] for k in ("copy", "copied", "copy_label", "copy_ok", "copy_fail")}, ensure_ascii=False)
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(dir=ROOT / "site") as tmp:
-        problems = build(Path(tmp))
+    tmp = Path(tempfile.mkdtemp(prefix="docs-", dir=ROOT))  # docs/와 같은 파일시스템이라 이동이 원자적입니다
+    backup = ROOT / "docs.bak"
+    try:
+        problems = build(tmp)
         if problems:
             print("docs/ 를 바꾸지 않았습니다. 문제:")
             for p in problems:
                 print(" -", p)
             return 1
+        if backup.exists():
+            shutil.rmtree(backup)
         if OUT.exists():
-            shutil.rmtree(OUT)
-        shutil.copytree(tmp, OUT)
+            OUT.rename(backup)
+        try:
+            tmp.rename(OUT)
+        except OSError:
+            if backup.exists():
+                backup.rename(OUT)  # 실패하면 기존 docs/ 복원
+            raise
+        if backup.exists():
+            shutil.rmtree(backup, ignore_errors=True)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     print("docs/ 를 교체했습니다. 검사 통과: 링크·앵커·id.")
     return 0
 

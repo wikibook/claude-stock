@@ -75,7 +75,7 @@ select your chat ID and save it with:
   python telegram_notify.py --set-chat-id <id>
 ```
 
-If several chats are listed, check the name and username to pick your own chat. When you list with `--allow-groups`, the suggested command is printed with `--allow-groups` as well; make sure the chat you pick is the intended recipient.
+If several chats are listed, check the name and username to pick your own chat. When you list with `--allow-groups`, the suggested command is printed with `--allow-groups` as well; make sure the chat you pick is the intended recipient. When `--resolve` runs with the environment variable `TELEGRAM_BOT_TOKEN` set, it does not read the configuration file and uses only the environment variable token, and instead of `--set-chat-id` the output ends with a note to set the confirmed chat ID as `TELEGRAM_CHAT_ID`.
 
 After confirming your chat ID, run the command below. The script verifies the chat with Telegram before saving it to the configuration file and accepts groups or channels only when `--allow-groups` is specified. This command uses only the token in the configuration file; if the environment variable `TELEGRAM_BOT_TOKEN` is set, it prints an error and saves nothing.
 
@@ -127,7 +127,7 @@ send("market closed, nothing to do today", silent=True)
 | `chat_id` | Set with `--set-chat-id` | ID of the recipient chat |
 | `chat_id_bot` | Automatic | Bot ID associated with the saved chat ID; used to detect a bot change. A configuration file without this value (created by an older version, or with `chat_id` typed by hand) stops sending, so save the chat ID again with `--set-chat-id` |
 
-To configure the script through environment variables, set both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. A partial configuration is rejected to prevent mixing token and recipient settings from different sources. The environment variable pair is treated as values an administrator has checked and set, so it is used as is without the `chat_id_bot` check. `--set-chat-id` uses only the token in the local configuration file; if `TELEGRAM_BOT_TOKEN` is set, it prints an error and saves nothing. With environment variables alone, use `--resolve` to review the chats (the environment variable token is accepted there) and supply `TELEGRAM_CHAT_ID` manually.
+To configure the script through environment variables, set both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. A partial configuration is rejected to prevent mixing token and recipient settings from different sources. The environment variable pair is treated as values an administrator has checked and set, so it is used as is without the `chat_id_bot` check. `--set-chat-id` uses only the token in the local configuration file; if `TELEGRAM_BOT_TOKEN` is set, it prints an error and saves nothing. With environment variables alone, use `--resolve` to review the chats (the environment variable token is accepted there) and supply `TELEGRAM_CHAT_ID` manually. In that case `--resolve` does not read the configuration file; the bot name check uses the optional environment variable `TELEGRAM_BOT_USERNAME`, and without it the bot name looked up with the token is shown as is.
 
 ## Troubleshooting
 

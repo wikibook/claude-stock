@@ -15,11 +15,13 @@ Settings come from telegram_config.txt (JSON) next to this file:
 Environment variables TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID can replace the file.
 Set both or neither: a token from one place and a chat_id from another is refused.
 The pair is taken as set deliberately by an administrator and used as is, without
-the chat_id_bot check.
+the chat_id_bot check. With TELEGRAM_BOT_TOKEN set, --resolve does not read the
+file; TELEGRAM_BOT_USERNAME (optional) takes the place of bot_username.
 
 Usage:
     python telegram_notify.py --resolve              # list chats that have messaged the bot
-                                                     # (TELEGRAM_BOT_TOKEN is accepted here)
+                                                     # (TELEGRAM_BOT_TOKEN is accepted here; the
+                                                     # file is then not read -- set TELEGRAM_CHAT_ID)
     python telegram_notify.py --set-chat-id 123456   # verify and save the recipient; uses the
                                                      # bot_token in the file only, refused while
                                                      # TELEGRAM_BOT_TOKEN is set
@@ -255,9 +257,12 @@ def send(text, silent=False):
 
 
 def _token_for_setup(allow_env=True):
-    """Return (token, cfg) for the setup commands.
+    """Return (token, bot_username, cfg, from_env) for the setup commands.
 
-    --resolve only reads, so TELEGRAM_BOT_TOKEN may stand in for the file.
+    --resolve only reads, so TELEGRAM_BOT_TOKEN may stand in for the file. In
+    that case the file is not opened at all: its bot_username belongs to the
+    file's token, not necessarily to the one in the environment. The name check
+    then uses TELEGRAM_BOT_USERNAME if set, otherwise getMe is taken as is.
     --set-chat-id writes chat_id_bot next to the token it belongs to, so it uses
     the bot_token in the file only; with TELEGRAM_BOT_TOKEN set it is refused
     rather than risk recording a chat_id for a different bot.
@@ -269,17 +274,19 @@ def _token_for_setup(allow_env=True):
             "unset TELEGRAM_BOT_TOKEN to save the chat_id in the file, or keep the "
             "environment variables and set TELEGRAM_CHAT_ID yourself" % CONFIG_PATH
         )
-    cfg = _read_config(required=not env_token)
-    token = env_token or str(cfg.get("bot_token", "")).strip()
+    if env_token:
+        return env_token, os.getenv("TELEGRAM_BOT_USERNAME", "").strip(), {}, True
+    cfg = _read_config()
+    token = str(cfg.get("bot_token", "")).strip()
     if _is_placeholder(token):
         raise RuntimeError("set bot_token in %s -- see README.md" % CONFIG_PATH)
-    return token, cfg
+    return token, cfg.get("bot_username", ""), cfg, False
 
 
 def _cmd_resolve(allow_groups):
     """List candidate chats. Does not save anything."""
-    token, cfg = _token_for_setup(allow_env=True)
-    bot = check_bot(token, cfg.get("bot_username", ""))
+    token, bot_username, _cfg, from_env = _token_for_setup(allow_env=True)
+    bot = check_bot(token, bot_username)
     print("bot:     @%s" % bot.get("username"))
 
     chats = list_chats(token, allow_groups)
@@ -294,6 +301,15 @@ def _cmd_resolve(allow_groups):
     for chat_id, chat in chats.items():
         print("  %-16s %s" % (chat_id, _describe(chat)))
     print("")
+    if from_env:
+        print("TELEGRAM_BOT_TOKEN is set, so the config file was not read.")
+        print("select your chat ID and set it as TELEGRAM_CHAT_ID next to TELEGRAM_BOT_TOKEN.")
+        if allow_groups:
+            print("groups and channels are included above; make sure the chat you pick is the")
+            print("one you intend to receive these messages.")
+        else:
+            print("(groups and channels are hidden; add --allow-groups to list them)")
+        return 0
     print("select your chat ID and save it with:")
     if allow_groups:
         print("  python telegram_notify.py --set-chat-id <id> --allow-groups")
@@ -310,9 +326,9 @@ def _cmd_set_chat_id(chat_id, allow_groups):
     chat_id = str(chat_id).strip()
     if not chat_id.lstrip("-").isdigit():
         raise RuntimeError("chat_id must be a number, got %r" % chat_id)
-    token, cfg = _token_for_setup(allow_env=False)
+    token, bot_username, cfg, _from_env = _token_for_setup(allow_env=False)
 
-    check_bot(token, cfg.get("bot_username", ""))
+    check_bot(token, bot_username)
     chat = _call(token, "getChat", {"chat_id": chat_id})
     if chat.get("type") != "private" and not allow_groups:
         raise RuntimeError(

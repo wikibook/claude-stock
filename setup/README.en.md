@@ -86,7 +86,7 @@ Building the image for the first time may take a few minutes. You can also downl
 
 ## 2. Create the environment file
 
-Store keys and account information in an environment file rather than supplying them on the command line. Create `kis.env` in a private working directory that is neither cloud-synced nor a public repository. To start from the example file, [view kis.env.example](kis.env.example) or [download it](https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example). Rename the downloaded file to `kis.env` before editing it, and make sure no `.txt` extension was appended to the file name. If an AI agent performs the installation, place the file in its working directory.
+Store keys and account information in an environment file rather than supplying them on the command line. Create `kis.env` in a private working directory that is neither cloud-synced nor a public repository. To start from the example file, [view kis.env.example](https://github.com/wikibook/claude-stock/blob/main/setup/kis.env.example) or [download it](https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example). If the browser displays the contents on screen, use 'Save as' to save the file. Rename the downloaded file to `kis.env` before editing it, and make sure no `.txt` extension was appended to the file name. If an AI agent performs the installation, place the file in its working directory.
 
 ```env
 KIS_PAPER_APP_KEY=paper App Key
@@ -214,6 +214,8 @@ Use the following query verification checklist to decide whether the installatio
 - A response value (current price) is present and there is no error
 
 If any item cannot be confirmed, do not treat the installation as complete. A value obtained from web search or generated without a tool call does not establish a successful installation. Recheck the connection and token in step 5 if the tool was not called. Live queries using sample credentials may produce a key error such as `EGW00304`; live queries are not required for installation verification.
+
+If you delegated the installation to an AI agent, judge the results as follows. If the agent could not call an actual MCP read-only tool in your chosen AI host, only the server response has been confirmed. Mark the authentication and query check and the host connection check as USER CONFIRMATION NEEDED, relaunch the host, and complete step 6 yourself. If the call was confirmed through a standalone MCP client, the two items can be judged separately.
 
 ## 7. Optional exercise: paper order (outside the agent prompt)
 

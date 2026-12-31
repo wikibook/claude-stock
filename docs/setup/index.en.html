@@ -12,11 +12,37 @@
 <body>
 <header>
   <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
-  <nav><a href="../skills/">Claude Skills (Korean)</a><a href="../setup/" aria-current="page">KIS Trading MCP</a><a href="../telegram/">Telegram alerts</a><a href="https://github.com/wikibook/claude-stock">GitHub</a><a class="lang" href="index.html" hreflang="ko">한국어</a></nav>
+  <nav><a href="../skills/">Claude Skills (Korean)</a><a href="../setup/index.en.html" aria-current="page">KIS Trading MCP</a><a href="../telegram/index.en.html">Telegram alerts</a><a href="https://github.com/wikibook/claude-stock">GitHub</a><a class="lang" href="index.html" hreflang="ko">한국어</a></nav>
 </header>
 <main class="page">
 <article>
 <h1 id="kis-trading-mcp-setup-guide">KIS Trading MCP setup guide</h1>
+<details class="toc-inline" aria-label="Contents"><summary>Contents</summary>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#preparation">Preparation</a></li>
+<li><a href="#verified-versions">Verified versions</a></li>
+<li><a href="#1-clone-the-repository-and-build-the-image">1. Clone the repository and build the image</a></li>
+<li><a href="#2-create-the-environment-file">2. Create the environment file</a></li>
+<li><a href="#3-start-the-server">3. Start the server</a></li>
+<li><a href="#4-check-that-it-is-running">4. Check that it is running</a></li>
+<li><a href="#5-connect-an-ai-tool">5. Connect an AI tool</a><ul>
+<li><a href="#claude-desktop">Claude Desktop</a></li>
+<li><a href="#codex-cli">Codex CLI</a></li>
+<li><a href="#cursor">Cursor</a></li>
+</ul>
+</li>
+<li><a href="#6-verify-the-installation">6. Verify the installation</a></li>
+<li><a href="#7-optional-exercise-paper-order-outside-the-agent-prompt">7. Optional exercise: paper order (outside the agent prompt)</a></li>
+<li><a href="#8-renew-your-paper-trading-account">8. Renew your paper-trading account</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a><ul>
+<li><a href="#windows-over-ssh-or-unattended-and-wsl2">Windows over SSH or unattended, and WSL2</a></li>
+</ul>
+</li>
+<li><a href="#security">Security</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</details>
 <p>This guide explains how to run the Korea Investment &amp; Securities (KIS) Trading MCP server locally and connect it to an AI tool such as Claude Desktop. Use only a paper-trading account for the setup and exercises. Installation time varies by system. 한국어: <a href="index.html">README.md</a>.</p>
 <aside class="callout tip" aria-label="Tip">
 <p class="kind">Tip</p>
@@ -117,7 +143,7 @@ docker build -t kis-trade-mcp .
 <p>If you built the image from code downloaded before 2026-10-27, clone the repository again, rebuild the image, and recreate the container in step 3.</p>
 <p>Building the image for the first time may take a few minutes. You can also download the repository as a ZIP and extract it, but use <code>git clone</code> if the Korean file names cause extraction problems.</p>
 <h2 id="2-create-the-environment-file">2. Create the environment file</h2>
-<p>Store keys and account information in an environment file rather than supplying them on the command line. Create <code>kis.env</code> in a private working directory that is neither cloud-synced nor a public repository. To start from the example file, <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example">view kis.env.example</a> or <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example">download it</a>. Rename the downloaded file to <code>kis.env</code> before editing it, and make sure no <code>.txt</code> extension was appended to the file name. If an AI agent performs the installation, place the file in its working directory.</p>
+<p>Store keys and account information in an environment file rather than supplying them on the command line. Create <code>kis.env</code> in a private working directory that is neither cloud-synced nor a public repository. To start from the example file, <a href="https://github.com/wikibook/claude-stock/blob/main/setup/kis.env.example">view kis.env.example</a> or <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/kis.env.example">download it</a>. If the browser displays the contents on screen, use 'Save as' to save the file. Rename the downloaded file to <code>kis.env</code> before editing it, and make sure no <code>.txt</code> extension was appended to the file name. If an AI agent performs the installation, place the file in its working directory.</p>
 <pre tabindex="0"><code class="language-env">KIS_PAPER_APP_KEY=paper App Key
 KIS_PAPER_APP_SECRET=paper App Secret
 KIS_HTS_ID=your HTS ID
@@ -208,6 +234,7 @@ tool_timeout_sec = 120
 <li>A response value (current price) is present and there is no error</li>
 </ul>
 <p>If any item cannot be confirmed, do not treat the installation as complete. A value obtained from web search or generated without a tool call does not establish a successful installation. Recheck the connection and token in step 5 if the tool was not called. Live queries using sample credentials may produce a key error such as <code>EGW00304</code>; live queries are not required for installation verification.</p>
+<p>If you delegated the installation to an AI agent, judge the results as follows. If the agent could not call an actual MCP read-only tool in your chosen AI host, only the server response has been confirmed. Mark the authentication and query check and the host connection check as USER CONFIRMATION NEEDED, relaunch the host, and complete step 6 yourself. If the call was confirmed through a standalone MCP client, the two items can be judged separately.</p>
 <h2 id="7-optional-exercise-paper-order-outside-the-agent-prompt">7. Optional exercise: paper order (outside the agent prompt)</h2>
 <p>A successful query in step 6 is sufficient for installation verification. The agent installation prompt does not run this step. Proceed only if you have confirmed the paper environment yourself and approve each order and cancellation separately. The following optional exercise checks order tools on a paper-trading account only.</p>
 <ol>
@@ -360,7 +387,7 @@ tool_timeout_sec = 120
 </ul>
 </aside>
 </main>
-<footer>Companion material for 코딩 없이 시작하는 AI 주식 투자 (Wikibooks) · For education only; not official material · Use a paper-trading account only · Built 2026-12-31 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<footer>Companion material for 코딩 없이 시작하는 AI 주식 투자 (Wikibooks) · For education only; not official material · Use a paper-trading account only · Source as of 2026-12-31 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
   const pre = code.parentElement, t = document.documentElement.lang == "en" ? {"copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.", "copy_fail": "Copy failed. Select the text and copy it manually."} : {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};

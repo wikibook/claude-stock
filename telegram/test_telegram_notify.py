@@ -54,6 +54,7 @@ class ConfigDir(unittest.TestCase):
             p.start()
         os.environ.pop("TELEGRAM_BOT_TOKEN", None)
         os.environ.pop("TELEGRAM_CHAT_ID", None)
+        os.environ.pop("TELEGRAM_BOT_USERNAME", None)
 
     def tearDown(self):
         for p in reversed(self._patches):
@@ -258,6 +259,61 @@ class ResolveHints(ConfigDir):
         self.assertIn("--set-chat-id <id>", printed)
         self.assertNotIn("--set-chat-id <id> --allow-groups", printed)
         self.assertIn("add --allow-groups", printed)
+
+
+class ResolveEnvMode(ConfigDir):
+    """정오표 R09: 환경 변수 토큰으로 --resolve하면 파일을 읽지 않고, 저장 불가인 --set-chat-id 대신
+    TELEGRAM_CHAT_ID 설정을 안내한다."""
+
+    def _resolve_output(self, *extra):
+        api = fake_api([PRIVATE, GROUP])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stdout") as out:
+            code = tn.main(["x", "--resolve"] + list(extra))
+        return code, "".join(c.args[0] for c in out.write.call_args_list)
+
+    def test_env_token_ignores_file_with_other_bot_username(self):
+        # 파일에는 다른 봇의 사용자 이름이 있어도 환경 토큰 모드에서는 파일을 열지 않는다
+        self.write_cfg(bot_username="old_bot")
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"
+        with mock.patch.object(tn, "_read_config", side_effect=AssertionError("file read")):
+            code, printed = self._resolve_output()
+        self.assertEqual(code, 0)
+        self.assertIn("111", printed)
+        self.assertIn("TELEGRAM_CHAT_ID", printed)
+        self.assertNotIn("--set-chat-id", printed)
+        self.assertEqual(self.read_cfg()["chat_id"], "")  # 파일은 그대로
+
+    def test_env_token_with_allow_groups_keeps_env_hint(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"
+        code, printed = self._resolve_output("--allow-groups")
+        self.assertEqual(code, 0)
+        self.assertIn("-222", printed)
+        self.assertIn("TELEGRAM_CHAT_ID", printed)
+        self.assertIn("intend", printed)
+        self.assertNotIn("--set-chat-id", printed)
+
+    def test_env_bot_username_is_checked(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"
+        os.environ["TELEGRAM_BOT_USERNAME"] = "my_assistant_bot"
+        code, printed = self._resolve_output()
+        self.assertEqual(code, 0)
+        self.assertIn("@my_assistant_bot", printed)
+
+        os.environ["TELEGRAM_BOT_USERNAME"] = "someone_elses_bot"
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stderr") as err:
+            code = tn.main(["x", "--resolve"])
+        printed = "".join(c.args[0] for c in err.write.call_args_list)
+        self.assertEqual(code, 1)
+        self.assertIn("someone_elses_bot", printed)
+        self.assertNotIn("555:OTHER", printed)
+
+    def test_file_mode_still_prints_set_chat_id(self):
+        self.write_cfg()
+        code, printed = self._resolve_output()
+        self.assertEqual(code, 0)
+        self.assertIn("--set-chat-id <id>", printed)
+        self.assertNotIn("TELEGRAM_CHAT_ID", printed)
 
 
 class Errors(ConfigDir):

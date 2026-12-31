@@ -64,11 +64,12 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills"
 Get-ChildItem "$HOME\.claude\skills" -Directory | Where-Object { $_.Name -in "invest-prompt-coach", "stock-indicator-checklist" }
 ```
 
-위 명령으로 같은 이름의 폴더가 표시되면 다음 명령으로 `~/.claude/skills` 밖의 백업 폴더로 옮깁니다. `<폴더 이름>`에는 표시된 폴더 이름을 넣습니다.
+위 명령으로 같은 이름의 폴더가 표시되면 다음 명령으로 `~/.claude/skills` 밖의 백업 폴더로 옮깁니다. `<폴더 이름>`에는 표시된 폴더 이름을 넣습니다. 이전에 만든 백업 폴더가 있다면 기존 파일과 겹치지 않도록 날짜와 시간을 포함한 새로운 백업 폴더를 만듭니다. 기존 백업은 삭제하거나 덮어쓰지 않습니다. 아래 명령은 백업 폴더 이름에 실행 시각을 포함합니다.
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\claude-skills-backup"
-Move-Item "$HOME\.claude\skills\<폴더 이름>" "$HOME\claude-skills-backup"
+$backup = "$HOME\claude-skills-backup-$(Get-Date -Format yyyyMMdd-HHmm)"
+New-Item -ItemType Directory -Force $backup
+Move-Item "$HOME\.claude\skills\<폴더 이름>" $backup
 ```
 
 같은 이름의 폴더가 없음을 확인한 후 다음 명령을 실행합니다.
@@ -85,11 +86,12 @@ mkdir -p ~/.claude/skills
 ls ~/.claude/skills
 ```
 
-같은 이름의 폴더가 표시되면 다음 명령으로 `~/.claude/skills` 밖의 백업 폴더로 옮깁니다. `<폴더 이름>`에는 표시된 폴더 이름을 넣습니다.
+같은 이름의 폴더가 표시되면 다음 명령으로 `~/.claude/skills` 밖의 백업 폴더로 옮깁니다. `<폴더 이름>`에는 표시된 폴더 이름을 넣습니다. 이전에 만든 백업 폴더가 있다면 기존 파일과 겹치지 않도록 날짜와 시간을 포함한 새로운 백업 폴더를 만듭니다. 기존 백업은 삭제하거나 덮어쓰지 않습니다. 아래 명령은 백업 폴더 이름에 실행 시각을 포함합니다.
 
 ```bash
-mkdir -p ~/claude-skills-backup
-mv ~/.claude/skills/<폴더 이름> ~/claude-skills-backup/
+backup=~/claude-skills-backup-$(date +%Y%m%d-%H%M)
+mkdir -p "$backup"
+mv ~/.claude/skills/<폴더 이름> "$backup"/
 ```
 
 중복되는 폴더가 없는 상태에서 아래 명령으로 복사합니다.

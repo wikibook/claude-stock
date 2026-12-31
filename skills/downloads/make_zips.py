@@ -68,6 +68,7 @@ def build(name, files):
             info = zipfile.ZipInfo(name + "/" + rel, date_time=FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
+            info.create_system = 3  # R15: 운영체제가 달라도 같은 바이트가 나오도록 고정
             with open(path, "rb") as f:
                 z.writestr(info, f.read())
     return buf.getvalue()

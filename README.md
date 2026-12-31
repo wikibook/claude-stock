@@ -15,7 +15,7 @@
 
 - [스킬 설치 및 사용 방법](skills/README.md)
 - [실습 질문 예시](skills/EXAMPLES.md)
-- [연습용 가상 시세 CSV 다운로드](https://raw.githubusercontent.com/wikibook/claude-stock/main/skills/samples/sample_prices.csv) ([원본 보기](skills/samples/sample_prices.csv))
+- [연습용 가상 시세 CSV 다운로드](https://raw.githubusercontent.com/wikibook/claude-stock/main/skills/samples/sample_prices.csv) ([원본 보기](https://github.com/wikibook/claude-stock/blob/main/skills/samples/sample_prices.csv))
 
 두 클로드 스킬은 종목을 추천하거나 주문을 실행하지 않습니다. 최신 시세를 조회하려면 웹 검색이나 별도의 조회 도구가 필요합니다.
 

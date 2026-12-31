@@ -12,11 +12,28 @@
 <body>
 <header>
   <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
-  <nav><a href="../skills/">Claude Skills (Korean)</a><a href="../setup/">KIS Trading MCP</a><a href="../telegram/" aria-current="page">Telegram alerts</a><a href="https://github.com/wikibook/claude-stock">GitHub</a><a class="lang" href="index.html" hreflang="ko">한국어</a></nav>
+  <nav><a href="../skills/">Claude Skills (Korean)</a><a href="../setup/index.en.html">KIS Trading MCP</a><a href="../telegram/index.en.html" aria-current="page">Telegram alerts</a><a href="https://github.com/wikibook/claude-stock">GitHub</a><a class="lang" href="index.html" hreflang="ko">한국어</a></nav>
 </header>
 <main class="page">
 <article>
 <h1 id="telegram-notifications-telegram_notify">Telegram notifications (telegram_notify)</h1>
+<details class="toc-inline" aria-label="Contents"><summary>Contents</summary>
+<ul>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#setup">Setup</a><ul>
+<li><a href="#1-create-a-bot">1. Create a bot</a></li>
+<li><a href="#2-fill-in-the-config">2. Fill in the config</a></li>
+<li><a href="#3-send-an-initial-message-to-the-bot">3. Send an initial message to the bot</a></li>
+<li><a href="#4-review-and-set-the-recipient">4. Review and set the recipient</a></li>
+<li><a href="#5-send-a-test-message">5. Send a test message</a></li>
+</ul>
+</li>
+<li><a href="#usage">Usage</a></li>
+<li><a href="#config">Config</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#security">Security</a></li>
+</ul>
+</details>
 <p>This Python example sends exercise results and error messages to Telegram. It uses only the Python standard library and does not place orders. 한국어 안내: <a href="index.html">README.md</a>.</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
@@ -66,7 +83,7 @@ chats that have messaged this bot:
 select your chat ID and save it with:
   python telegram_notify.py --set-chat-id &lt;id&gt;
 </code></pre>
-<p>If several chats are listed, check the name and username to pick your own chat. When you list with <code>--allow-groups</code>, the suggested command is printed with <code>--allow-groups</code> as well; make sure the chat you pick is the intended recipient.</p>
+<p>If several chats are listed, check the name and username to pick your own chat. When you list with <code>--allow-groups</code>, the suggested command is printed with <code>--allow-groups</code> as well; make sure the chat you pick is the intended recipient. When <code>--resolve</code> runs with the environment variable <code>TELEGRAM_BOT_TOKEN</code> set, it does not read the configuration file and uses only the environment variable token, and instead of <code>--set-chat-id</code> the output ends with a note to set the confirmed chat ID as <code>TELEGRAM_CHAT_ID</code>.</p>
 <p>After confirming your chat ID, run the command below. The script verifies the chat with Telegram before saving it to the configuration file and accepts groups or channels only when <code>--allow-groups</code> is specified. This command uses only the token in the configuration file; if the environment variable <code>TELEGRAM_BOT_TOKEN</code> is set, it prints an error and saves nothing.</p>
 <pre tabindex="0"><code class="language-bash">python telegram_notify.py --set-chat-id 123456789
 </code></pre>
@@ -121,7 +138,7 @@ send(&quot;market closed, nothing to do today&quot;, silent=True)
 </tr>
 </tbody>
 </table></div>
-<p>To configure the script through environment variables, set both <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code>. A partial configuration is rejected to prevent mixing token and recipient settings from different sources. The environment variable pair is treated as values an administrator has checked and set, so it is used as is without the <code>chat_id_bot</code> check. <code>--set-chat-id</code> uses only the token in the local configuration file; if <code>TELEGRAM_BOT_TOKEN</code> is set, it prints an error and saves nothing. With environment variables alone, use <code>--resolve</code> to review the chats (the environment variable token is accepted there) and supply <code>TELEGRAM_CHAT_ID</code> manually.</p>
+<p>To configure the script through environment variables, set both <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code>. A partial configuration is rejected to prevent mixing token and recipient settings from different sources. The environment variable pair is treated as values an administrator has checked and set, so it is used as is without the <code>chat_id_bot</code> check. <code>--set-chat-id</code> uses only the token in the local configuration file; if <code>TELEGRAM_BOT_TOKEN</code> is set, it prints an error and saves nothing. With environment variables alone, use <code>--resolve</code> to review the chats (the environment variable token is accepted there) and supply <code>TELEGRAM_CHAT_ID</code> manually. In that case <code>--resolve</code> does not read the configuration file; the bot name check uses the optional environment variable <code>TELEGRAM_BOT_USERNAME</code>, and without it the bot name looked up with the token is shown as is.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="table" tabindex="0"><table>
 <thead>
@@ -207,7 +224,7 @@ send(&quot;market closed, nothing to do today&quot;, silent=True)
 </ul>
 </aside>
 </main>
-<footer>Companion material for 코딩 없이 시작하는 AI 주식 투자 (Wikibooks) · For education only; not official material · Use a paper-trading account only · Built 2026-12-31 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<footer>Companion material for 코딩 없이 시작하는 AI 주식 투자 (Wikibooks) · For education only; not official material · Use a paper-trading account only · Source as of 2026-12-31 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
   const pre = code.parentElement, t = document.documentElement.lang == "en" ? {"copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.", "copy_fail": "Copy failed. Select the text and copy it manually."} : {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};
