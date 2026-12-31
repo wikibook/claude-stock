@@ -31,7 +31,6 @@ This guide explains how to run the Korea Investment & Securities (KIS) Trading M
 > Mark each as PASS, FAIL, or USER CONFIRMATION NEEDED. Include the failed step, redacted command and error summary, and the exact commit SHA of the upstream server source.
 > ```
 
-[Before you start](#before-you-start) · [1. Clone the repository and build the image](#1-clone-the-repository-and-build-the-image) · [2. Create the environment file](#2-create-the-environment-file) · [3. Start the server](#3-start-the-server) · [4. Check that it is running](#4-check-that-it-is-running) · [5. Connect an AI tool](#5-connect-an-ai-tool) · [6. Verify the installation](#6-verify-the-installation) · [7. Optional exercise: paper order](#7-optional-exercise-paper-order-outside-the-agent-prompt) · [8. Renew your paper-trading account](#8-renew-your-paper-trading-account) · [Troubleshooting](#troubleshooting)
 
 This guide assumes a local MCP connection on your own PC. Connection requirements and execution permissions of web-based AI services differ by product and plan. Do not expose the local server to the internet for this exercise.
 

@@ -14,7 +14,8 @@
   <a class="brand" href="../../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
   <nav><a href="../../skills/" aria-current="page">클로드 스킬</a><a href="../../setup/">KIS Trading MCP</a><a href="../../telegram/">텔레그램 알림</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
 </header>
-<main>
+<main class="page">
+<article>
 <h1 id="지표-해석분석-체크리스트">지표 해석·분석 체크리스트</h1>
 <p>사용자가 제공한 주식 지표의 의미와 해석상의 한계를 설명한다. 투자 판단에 필요한 근거를 제공하되 특정 종목의 매수·매도를 권하지 않는다.</p>
 <h2 id="요청-유형">요청 유형</h2>
@@ -86,6 +87,24 @@ python scripts/indicators.py tech 시세.csv --recent 60 --json
 <li>계산 결과는 해당 스크립트의 산출 방식에 따른 확인용 값으로 제시한다. 증권사 앱과 값이 다르다는 이유만으로 어느 한쪽의 오류를 단정하지 않는다.</li>
 </ul>
 <p class="source"><a href="https://github.com/wikibook/claude-stock/blob/main/skills/stock-indicator-checklist/SKILL.md">GitHub에서 원본 보기</a></p>
+</article>
+<aside class="toc" aria-label="목차"><p>목차</p>
+<ul>
+<li><a href="#요청-유형">요청 유형</a></li>
+<li><a href="#외부-도구를-쓸-때">외부 도구를 쓸 때</a></li>
+<li><a href="#해석-절차">해석 절차</a><ul>
+<li><a href="#1-입력-확인">1. 입력 확인</a></li>
+<li><a href="#2-수치-검산">2. 수치 검산</a></li>
+<li><a href="#3-개별-지표-해석">3. 개별 지표 해석</a></li>
+<li><a href="#4-지표-종합-해석">4. 지표 종합 해석</a></li>
+<li><a href="#5-추가-확인-항목">5. 추가 확인 항목</a></li>
+</ul>
+</li>
+<li><a href="#답변-형식">답변 형식</a></li>
+<li><a href="#매매-판단-요청">매매 판단 요청</a></li>
+<li><a href="#시세-파일-계산">시세 파일 계산</a></li>
+</ul>
+</aside>
 </main>
 <footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 2026-12-31 생성 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>

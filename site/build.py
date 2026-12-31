@@ -30,11 +30,11 @@ TEXT = {
     "ko": {"lang_name": "한국어", "nav": [("skills/", "클로드 스킬"), ("setup/", "KIS Trading MCP"), ("telegram/", "텔레그램 알림")],
            "source": "GitHub에서 원본 보기", "footer": "《{site}》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · {date} 생성",
            "copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.",
-           "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다.", "tip": "안내"},
+           "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다.", "tip": "안내", "toc": "목차"},
     "en": {"lang_name": "English", "nav": [("skills/", "Claude Skills (Korean)"), ("setup/", "KIS Trading MCP"), ("telegram/", "Telegram alerts")],
            "source": "View the source on GitHub", "footer": "Companion material for {site} (Wikibooks) · For education only; not official material · Use a paper-trading account only · Built {date}",
            "copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.",
-           "copy_fail": "Copy failed. Select the text and copy it manually.", "tip": "Tip"},
+           "copy_fail": "Copy failed. Select the text and copy it manually.", "tip": "Tip", "toc": "Contents"},
 }
 
 PAGE = """<!DOCTYPE html>
@@ -53,9 +53,12 @@ PAGE = """<!DOCTYPE html>
   <a class="brand" href="{root}">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
   <nav>{nav}<a href="{repo}">GitHub</a>{switch}</nav>
 </header>
-<main>
+<main class="page">
+<article>
 {content}
 <p class="source"><a href="{source}">{source_label}</a></p>
+</article>
+{toc}
 </main>
 <footer>{footer} · <a href="{repo}/blob/main/LICENSE">MIT License</a></footer>
 {script}
@@ -110,14 +113,16 @@ def slugify(text: str, sep: str = "-") -> str:
     return re.sub(r"\s+", sep, text)
 
 
-def dedupe_ids(body: str) -> str:
-    """python-markdown은 겹치는 제목에 _1을 붙입니다. GitHub와 같은 -1 형식으로 바꿉니다."""
+def dedupe_ids(body: str, *others: str) -> list:
+    """python-markdown은 겹치는 제목에 _1을 붙입니다. GitHub와 같은 -1 형식으로 바꿉니다(목차 등 다른 조각의 링크도 함께)."""
     ids = re.findall(r'<h[1-6] id="([^"]+)"', body)
+    parts = [body, *others]
     for i in ids:
         m = re.match(r"^(.*)_(\d+)$", i)
         if m and m.group(1) in ids:
-            body = body.replace(f'id="{i}"', f'id="{m.group(1)}-{m.group(2)}"').replace(f'href="#{i}"', f'href="#{m.group(1)}-{m.group(2)}"')
-    return body
+            new = f"{m.group(1)}-{m.group(2)}"
+            parts = [p.replace(f'id="{i}"', f'id="{new}"').replace(f'href="#{i}"', f'href="#{new}"') for p in parts]
+    return parts
 
 
 def strip_frontmatter(text: str) -> str:
@@ -149,10 +154,11 @@ def preprocess(text: str) -> str:
     return "\n".join(out)
 
 
-def convert(text: str) -> str:
+def convert(text: str, want_toc: bool = False):
     md = markdown.Markdown(extensions=["extra", "toc", "sane_lists"],
-                           extension_configs={"toc": {"slugify": slugify, "anchorlink": False}})
-    return md.convert(preprocess(text))
+                           extension_configs={"toc": {"slugify": slugify, "anchorlink": False, "toc_depth": "2-3"}})
+    body = md.convert(preprocess(text))
+    return (body, md.toc) if want_toc else body
 
 
 def split_callouts(text: str) -> tuple:
@@ -181,14 +187,17 @@ def split_callouts(text: str) -> tuple:
     return "\n".join(out), boxes
 
 
-def render(text: str, lang: str) -> str:
+def render(text: str, lang: str) -> tuple:
+    """본문 HTML과 오른쪽 목차 패널(h2·h3, 항목이 2개 이상일 때만)을 돌려줍니다."""
     text, boxes = split_callouts(text)
-    body = convert(text)
+    body, toc = convert(text, want_toc=True)
     for n, (kind, inner) in enumerate(boxes):
         label = TEXT[lang].get(kind, kind.capitalize())
         box = f'<aside class="callout {kind}" aria-label="{html.escape(label)}">\n<p class="kind">{html.escape(label)}</p>\n{convert(inner)}\n</aside>'
         body = body.replace(f"<p>{CALLOUT % n}</p>", box)
-    return dedupe_ids(body)
+    body, toc = dedupe_ids(body, toc.replace('<div class="toc">', "").replace("</div>", "").strip())
+    toc = f'<aside class="toc" aria-label="{TEXT[lang]["toc"]}"><p>{TEXT[lang]["toc"]}</p>\n{toc}\n</aside>' if toc.count("<li>") >= 2 else ""
+    return body, toc
 
 
 def fix_links(body: str, src: str, dst: str, pages: dict, warn: list) -> str:
@@ -277,7 +286,10 @@ def build(out_dir: Path) -> list:
         text = strip_frontmatter((ROOT / src).read_text(encoding="utf-8"))
         m = re.match(r"^#\s+(.+)\n", text)
         title = m.group(1).strip() if m else TITLE
-        body = render(text, lang)
+        body, toc = render(text, lang)
+        if toc:  # 본문 안의 '목차' 절은 오른쪽 패널로 대신합니다(원본 Markdown은 그대로)
+            body = re.sub(r'<h2 id="(목차|contents|table-of-contents)">.*?</h2>\s*<(ol|ul)>.*?</\2>\s*', "", body, count=1, flags=re.S)
+            toc = re.sub(r'<li><a href="#(목차|contents|table-of-contents)">[^<]*</a></li>\s*', "", toc, count=1)
         body = body.replace("<table>", '<div class="table" tabindex="0"><table>').replace("</table>", "</table></div>")
         body = body.replace("<pre>", '<pre tabindex="0">')  # 가로 스크롤 영역을 키보드로도 움직일 수 있게
         body = fix_links(body, src, dst, pages, warn)
@@ -293,7 +305,7 @@ def build(out_dir: Path) -> list:
         other = other.as_posix() if other.name and other.as_posix() in pages else None
         switch = f'<a class="lang" href="{os.path.basename(pages[other])}" hreflang="{"en" if lang == "ko" else "ko"}">{TEXT["en" if lang == "ko" else "ko"]["lang_name"]}</a>' if other else ""
         page = PAGE.format(lang=lang, title=html.escape(title if dst == "index.html" else f"{title} · {TITLE}"), description=description(body),
-                           root=root, repo=REPO, nav=nav, switch=switch, content=body, source=f"{REPO}/blob/main/{src}", source_label=t["source"],
+                           root=root, repo=REPO, nav=nav, switch=switch, content=body, toc=toc, source=f"{REPO}/blob/main/{src}", source_label=t["source"],
                            footer=html.escape(t["footer"].format(site=TITLE, date=date)), script=SCRIPT % (_js(TEXT["en"]), _js(TEXT["ko"])))
         (out_dir / dst).parent.mkdir(parents=True, exist_ok=True)
         (out_dir / dst).write_text(page, encoding="utf-8", newline="\n")

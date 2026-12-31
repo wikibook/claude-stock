@@ -2,13 +2,6 @@
 
 This Python example sends exercise results and error messages to Telegram. It uses only the Python standard library and does not place orders. 한국어 안내: [README.md](README.md).
 
-- [Requirements](#requirements)
-- [Setup](#setup)
-- [Usage](#usage)
-- [Config](#config)
-- [Troubleshooting](#troubleshooting)
-- [Security](#security)
-
 ## Requirements
 
 - Python 3 (3.8 or later). Depending on your system the command is `python`, `python3` (macOS) or `py` (Windows).

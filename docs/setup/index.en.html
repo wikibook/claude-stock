@@ -14,7 +14,8 @@
   <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
   <nav><a href="../skills/">Claude Skills (Korean)</a><a href="../setup/" aria-current="page">KIS Trading MCP</a><a href="../telegram/">Telegram alerts</a><a href="https://github.com/wikibook/claude-stock">GitHub</a><a class="lang" href="index.html" hreflang="ko">한국어</a></nav>
 </header>
-<main>
+<main class="page">
+<article>
 <h1 id="kis-trading-mcp-setup-guide">KIS Trading MCP setup guide</h1>
 <p>This guide explains how to run the Korea Investment &amp; Securities (KIS) Trading MCP server locally and connect it to an AI tool such as Claude Desktop. Use only a paper-trading account for the setup and exercises. Installation time varies by system. 한국어: <a href="index.html">README.md</a>.</p>
 <aside class="callout tip" aria-label="Tip">
@@ -44,7 +45,6 @@ Report three results separately:
 Mark each as PASS, FAIL, or USER CONFIRMATION NEEDED. Include the failed step, redacted command and error summary, and the exact commit SHA of the upstream server source.
 </code></pre>
 </aside>
-<p><a href="#before-you-start">Before you start</a> · <a href="#1-clone-the-repository-and-build-the-image">1. Clone the repository and build the image</a> · <a href="#2-create-the-environment-file">2. Create the environment file</a> · <a href="#3-start-the-server">3. Start the server</a> · <a href="#4-check-that-it-is-running">4. Check that it is running</a> · <a href="#5-connect-an-ai-tool">5. Connect an AI tool</a> · <a href="#6-verify-the-installation">6. Verify the installation</a> · <a href="#7-optional-exercise-paper-order-outside-the-agent-prompt">7. Optional exercise: paper order</a> · <a href="#8-renew-your-paper-trading-account">8. Renew your paper-trading account</a> · <a href="#troubleshooting">Troubleshooting</a></p>
 <p>This guide assumes a local MCP connection on your own PC. Connection requirements and execution permissions of web-based AI services differ by product and plan. Do not expose the local server to the internet for this exercise.</p>
 <h2 id="before-you-start">Before you start</h2>
 <p>Requirements</p>
@@ -332,6 +332,33 @@ tool_timeout_sec = 120
 <li><code>curl</code> vs <code>curl.exe</code> on Windows: <a href="https://learn.microsoft.com/windows/curl/">https://learn.microsoft.com/windows/curl/</a></li>
 </ul>
 <p class="source"><a href="https://github.com/wikibook/claude-stock/blob/main/setup/README.en.md">View the source on GitHub</a></p>
+</article>
+<aside class="toc" aria-label="Contents"><p>Contents</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#preparation">Preparation</a></li>
+<li><a href="#verified-versions">Verified versions</a></li>
+<li><a href="#1-clone-the-repository-and-build-the-image">1. Clone the repository and build the image</a></li>
+<li><a href="#2-create-the-environment-file">2. Create the environment file</a></li>
+<li><a href="#3-start-the-server">3. Start the server</a></li>
+<li><a href="#4-check-that-it-is-running">4. Check that it is running</a></li>
+<li><a href="#5-connect-an-ai-tool">5. Connect an AI tool</a><ul>
+<li><a href="#claude-desktop">Claude Desktop</a></li>
+<li><a href="#codex-cli">Codex CLI</a></li>
+<li><a href="#cursor">Cursor</a></li>
+</ul>
+</li>
+<li><a href="#6-verify-the-installation">6. Verify the installation</a></li>
+<li><a href="#7-optional-exercise-paper-order-outside-the-agent-prompt">7. Optional exercise: paper order (outside the agent prompt)</a></li>
+<li><a href="#8-renew-your-paper-trading-account">8. Renew your paper-trading account</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a><ul>
+<li><a href="#windows-over-ssh-or-unattended-and-wsl2">Windows over SSH or unattended, and WSL2</a></li>
+</ul>
+</li>
+<li><a href="#security">Security</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</aside>
 </main>
 <footer>Companion material for 코딩 없이 시작하는 AI 주식 투자 (Wikibooks) · For education only; not official material · Use a paper-trading account only · Built 2026-12-31 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>

@@ -14,17 +14,10 @@
   <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
   <nav><a href="../skills/">Claude Skills (Korean)</a><a href="../setup/">KIS Trading MCP</a><a href="../telegram/" aria-current="page">Telegram alerts</a><a href="https://github.com/wikibook/claude-stock">GitHub</a><a class="lang" href="index.html" hreflang="ko">한국어</a></nav>
 </header>
-<main>
+<main class="page">
+<article>
 <h1 id="telegram-notifications-telegram_notify">Telegram notifications (telegram_notify)</h1>
 <p>This Python example sends exercise results and error messages to Telegram. It uses only the Python standard library and does not place orders. 한국어 안내: <a href="index.html">README.md</a>.</p>
-<ul>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#setup">Setup</a></li>
-<li><a href="#usage">Usage</a></li>
-<li><a href="#config">Config</a></li>
-<li><a href="#troubleshooting">Troubleshooting</a></li>
-<li><a href="#security">Security</a></li>
-</ul>
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li>Python 3 (3.8 or later). Depending on your system the command is <code>python</code>, <code>python3</code> (macOS) or <code>py</code> (Windows).</li>
@@ -195,6 +188,24 @@ send(&quot;market closed, nothing to do today&quot;, silent=True)
 <h2 id="security">Security</h2>
 <p><code>telegram_config.txt</code> contains credentials. Anyone with the token can send messages as the bot, so do not upload the file to a public repository. Although <code>.gitignore</code> excludes this filename throughout the repository, it does not remove previously committed files. If the token is exposed, revoke it through BotFather using <code>/revoke</code> and remove the file from Git history. Restrict access to your user account where possible; the script does so when saving on POSIX systems.</p>
 <p class="source"><a href="https://github.com/wikibook/claude-stock/blob/main/telegram/README.en.md">View the source on GitHub</a></p>
+</article>
+<aside class="toc" aria-label="Contents"><p>Contents</p>
+<ul>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#setup">Setup</a><ul>
+<li><a href="#1-create-a-bot">1. Create a bot</a></li>
+<li><a href="#2-fill-in-the-config">2. Fill in the config</a></li>
+<li><a href="#3-send-an-initial-message-to-the-bot">3. Send an initial message to the bot</a></li>
+<li><a href="#4-review-and-set-the-recipient">4. Review and set the recipient</a></li>
+<li><a href="#5-send-a-test-message">5. Send a test message</a></li>
+</ul>
+</li>
+<li><a href="#usage">Usage</a></li>
+<li><a href="#config">Config</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#security">Security</a></li>
+</ul>
+</aside>
 </main>
 <footer>Companion material for 코딩 없이 시작하는 AI 주식 투자 (Wikibooks) · For education only; not official material · Use a paper-trading account only · Built 2026-12-31 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
