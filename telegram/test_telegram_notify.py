@@ -149,6 +149,116 @@ class TokenChatPairing(ConfigDir):
         os.environ["TELEGRAM_CHAT_ID"] = "777"
         self.assertEqual(tn.load_config(), ("555:OTHER", "777"))
 
+    def test_missing_chat_id_bot_stops_send(self):
+        """정오표 088: chat_id_bot이 없는 기존 설정은 경고 후 중단하고 --set-chat-id 재실행을 안내한다."""
+        self.write_cfg(chat_id="111")  # 이전 버전 또는 직접 입력한 설정: chat_id_bot 없음
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api):
+            with self.assertRaises(RuntimeError) as cm:
+                tn.send("hello")
+        self.assertIn("chat_id_bot", str(cm.exception))
+        self.assertIn("--set-chat-id 111", str(cm.exception))
+        self.assertEqual(api.sent, [])
+        # --set-chat-id로 다시 저장하면 전송된다
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stdout"):
+            self.assertEqual(tn.main(["x", "--set-chat-id", "111"]), 0)
+        self.assertEqual(self.read_cfg()["chat_id_bot"], "123456789")
+        with mock.patch.object(tn, "_call", api):
+            self.assertTrue(tn.send("hello"))
+        self.assertEqual(api.sent[0]["chat_id"], "111")
+
+    def test_env_pair_skips_chat_id_bot_check(self):
+        """정오표 088: 환경 변수 쌍은 관리자가 직접 설정한 값으로 보고 chat_id_bot 검사 없이 허용한다."""
+        self.write_cfg(chat_id="111")  # 파일에는 chat_id_bot이 없지만 환경 변수가 우선한다
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"
+        os.environ["TELEGRAM_CHAT_ID"] = "777"
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api):
+            self.assertTrue(tn.send("hello"))
+        self.assertEqual(api.sent[0]["chat_id"], "777")
+
+
+class SetChatIdTokenSource(ConfigDir):
+    """정오표 089: --set-chat-id는 파일의 토큰만 사용하고, --resolve는 환경 변수 토큰을 허용한다."""
+
+    def test_set_chat_id_refused_with_matching_env_token(self):
+        self.write_cfg()
+        os.environ["TELEGRAM_BOT_TOKEN"] = TOKEN  # 파일과 같은 토큰이라도 거부
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stderr") as err:
+            code = tn.main(["x", "--set-chat-id", "111"])
+        printed = "".join(c.args[0] for c in err.write.call_args_list)
+        self.assertEqual(code, 1)
+        self.assertIn("TELEGRAM_BOT_TOKEN", printed)
+        self.assertIn("--set-chat-id", printed)
+        self.assertNotIn(TOKEN, printed)
+        self.assertEqual(self.read_cfg()["chat_id"], "")
+        self.assertNotIn("chat_id_bot", self.read_cfg())
+
+    def test_set_chat_id_refused_with_different_env_token(self):
+        self.write_cfg()
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"  # 다른 봇의 토큰: 파일에 잘못 기록되면 안 됨
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stderr"):
+            code = tn.main(["x", "--set-chat-id", "111"])
+        self.assertEqual(code, 1)
+        cfg = self.read_cfg()
+        self.assertEqual(cfg["chat_id"], "")
+        self.assertNotIn("chat_id_bot", cfg)
+
+    def test_set_chat_id_refused_with_env_token_and_no_file(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stderr") as err:
+            code = tn.main(["x", "--set-chat-id", "111"])
+        printed = "".join(c.args[0] for c in err.write.call_args_list)
+        self.assertEqual(code, 1)
+        self.assertIn("TELEGRAM_CHAT_ID", printed)
+        self.assertFalse(os.path.exists(self.cfg_path))
+
+    def test_set_chat_id_uses_file_token_without_env(self):
+        self.write_cfg()
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stdout"):
+            code = tn.main(["x", "--set-chat-id", "111"])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.read_cfg()["chat_id_bot"], tn._bot_id(TOKEN))
+
+    def test_resolve_accepts_env_token_without_file(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "555:OTHER"
+        api = fake_api([PRIVATE])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stdout") as out:
+            code = tn.main(["x", "--resolve"])
+        printed = "".join(c.args[0] for c in out.write.call_args_list)
+        self.assertEqual(code, 0)
+        self.assertIn("111", printed)
+        self.assertFalse(os.path.exists(self.cfg_path))
+
+
+class ResolveHints(ConfigDir):
+    """정오표 090: --allow-groups로 조회하면 안내 명령에도 --allow-groups가 붙고 수신자 확인을 요청한다."""
+
+    def _resolve_output(self, *extra):
+        api = fake_api([PRIVATE, GROUP])
+        with mock.patch.object(tn, "_call", api), mock.patch("sys.stdout") as out:
+            code = tn.main(["x", "--resolve"] + list(extra))
+        self.assertEqual(code, 0)
+        return "".join(c.args[0] for c in out.write.call_args_list)
+
+    def test_allow_groups_hint_includes_flag_and_confirmation(self):
+        self.write_cfg()
+        printed = self._resolve_output("--allow-groups")
+        self.assertIn("-222", printed)
+        self.assertIn("--set-chat-id <id> --allow-groups", printed)
+        self.assertIn("intend", printed)
+
+    def test_default_hint_has_no_flag(self):
+        self.write_cfg()
+        printed = self._resolve_output()
+        self.assertIn("--set-chat-id <id>", printed)
+        self.assertNotIn("--set-chat-id <id> --allow-groups", printed)
+        self.assertIn("add --allow-groups", printed)
+
 
 class Errors(ConfigDir):
     """T07/T09: 오류 종류를 구분하고 토큰을 노출하지 않는다."""

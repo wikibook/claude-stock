@@ -11,6 +11,8 @@
 - 종가 열은 수정종가(adj close)를 먼저 찾고, 없으면 종가(close)를 쓴다.
   '현재가' 열은 장중 값일 수 있어 자동으로 쓰지 않는다(--close-col로 지정).
 - 입력은 CSV만 읽는다. 엑셀(XLSX)은 날짜·종가 열을 확인해 CSV로 저장한 뒤 넣는다.
+- 날짜는 YYYYMMDD, YYYY-MM-DD, YYYY.MM.DD, YYYY/MM/DD(뒤에 HH:MM(:SS) 가능)만 받고,
+  실제로 존재하는 날짜·시각인지 확인한다. 그 밖의 행은 제외하고 '주의'에 행 수를 적는다.
 """
 import argparse, csv, datetime, json, math, re, sys
 
@@ -20,7 +22,7 @@ ADJ_CLOSE = ("수정종가", "adj close", "adjclose", "adj_close", "adjusted clo
 RAW_CLOSE = ("종가", "close", "stck_clpr")
 CLOSE = ADJ_CLOSE + RAW_CLOSE
 INTRADAY = ("현재가", "stck_prpr")  # 자동 선택 제외
-JUMP = 0.30  # 하루 변화율 경고 기준(30%). 아래 안내 문구의 숫자와 같아야 한다.
+JUMP = 0.30  # 인접한 두 행 사이 종가 변화율 경고 기준(30%). 아래 안내 문구의 숫자와 같아야 한다.
 
 
 def die(msg):
@@ -36,16 +38,22 @@ def num(s):
     return v if math.isfinite(v) else None
 
 
-_DAY = re.compile(r"^\s*(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?\s*$")
+# 허용 형식: YYYYMMDD, YYYY-MM-DD, YYYY.MM.DD, YYYY/MM/DD (구분자는 같은 것을 두 번),
+# 뒤에 ' ' 또는 'T'와 HH:MM(:SS)을 붙일 수 있다. 구분자가 섞이거나 빠진 값은 거부한다.
+_DAY = re.compile(
+    r"^\s*(\d{4})(?:(\d{2})(\d{2})|([-./])(\d{1,2})\4(\d{1,2}))"
+    r"(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*$")
 
 
 def day(s):
-    """문자열 전체가 날짜(선택적으로 시각 포함)여야 하고, 실제로 존재하는 날짜여야 한다."""
+    """문자열 전체가 허용 형식의 날짜(선택적으로 시각 포함)이고, 실제로 존재하는 날짜·시각이어야 한다."""
     m = _DAY.match(str(s or ""))
     if not m:
         return None
+    y, m8, d8, _, m1, d1, hh, mi, ss = m.groups()
     try:
-        return datetime.date(*map(int, m.groups())).isoformat()
+        return datetime.datetime(int(y), int(m8 or m1), int(d8 or d1),
+                                 int(hh or 0), int(mi or 0), int(ss or 0)).date().isoformat()
     except ValueError:
         return None
 
@@ -104,7 +112,7 @@ def load(path, dcol, ccol):
         notes.append("중복된 날짜 %d행은 마지막 값을 사용했습니다." % dup)
     ds = sorted(out)
     meta = {"날짜 열": dc, "종가 열": cc, "수정주가": "수정종가 열 사용" if adjusted else "미확인(원본 종가 열)"}
-    return ds, [out[d] for d in ds], notes, meta
+    return ds, [out[d] for d in ds], notes, meta, bad
 
 
 def sma(x, n):
@@ -154,7 +162,7 @@ def crosses(ds, a, b):
 
 
 def tech(a):
-    ds, x, notes, meta = load(a.file, a.date_col, a.close_col)
+    ds, x, notes, meta, dropped = load(a.file, a.date_col, a.close_col)
     n = len(x)
     if n < 2:
         die("계산에 사용할 수 있는 유효 종가가 %d개뿐입니다." % n)
@@ -220,11 +228,15 @@ def tech(a):
         notes.append("거래일이 100일보다 적어 RSI·MACD가 증권사 화면과 다를 수 있습니다.")
     jumps = [ds[i] for i in range(1, n) if abs(x[i] / x[i - 1] - 1) > JUMP]
     if jumps:
-        notes.append("하루에 %d%% 넘게 변한 날(%s)이 있습니다. 분할·증자 같은 기업행동이 반영되지 않은 원주가일 수도 있고 실제 급등락일 수도 있으니, 수정주가인지 확인하세요."
-                     % (round(JUMP * 100), ", ".join(jumps[:5])))
+        msg = ("연속된 입력 자료의 종가가 %d%% 넘게 변한 구간이 있습니다(구간 끝 날짜: %s). 분할·증자 같은 기업행동이 반영되지 않은 원주가일 수도 있고 실제 급등락일 수도 있으니 수정주가인지 확인하세요."
+               % (round(JUMP * 100), ", ".join(jumps[:5])))
+        if dropped:
+            msg += " 위에서 제외한 행이 있어 인접한 두 행 사이에 거래일이 비어 있을 수 있으므로 하루 변화가 아닐 수 있습니다."
+        notes.append(msg)
     if ds[-1] < (datetime.date.today() - datetime.timedelta(days=7)).isoformat():
-        notes.append("자료의 마지막 거래일(%s)로부터 7일 이상 경과했습니다. 계산 결과는 해당 거래일 기준입니다." % ds[-1])
+        notes.append("자료의 마지막 거래일(%s)로부터 7일 넘게 지났습니다. 계산 결과는 해당 거래일 기준입니다." % ds[-1])
     res["최근 구간"] = "%s부터 %d거래일" % (start, min(n, recent))
+    res["거래일 설명"] = "'자료'의 거래일은 유효한 종가 행 수입니다. 가상 자료이거나 거래일이 누락된 파일이면 실제 거래일 수와 다를 수 있습니다."
     res["교차일 변화율 설명"] = "교차일 종가에서 마지막 종가까지의 단순 변화율이며, 수수료·체결·매매 규칙을 포함한 전략 수익률이 아닙니다."
     res["주의"] = notes
     return res
@@ -263,7 +275,7 @@ def ratio(a):
         notes.append("PER이 0 이하이면 일반적인 PER 비교가 어렵습니다. EPS와 이익 기준을 확인하세요.")
         per = None
     if a.bps is not None and a.bps <= 0:
-        notes.append("BPS가 0 이하이면 일반적인 PBR 비교가 어렵습니다(완전 자본잠식 가능성). 순이익과 자기자본을 확인하세요.")
+        notes.append("BPS가 0 이하이면 일반적인 PBR 비교가 어렵습니다. 자본잠식 여부는 재무제표의 자본총계·자본금과 지배주주 지분 기준을 확인해 판단하세요.")
         pbr = None
     elif a.price and a.bps:
         cmp("PBR", a.price / a.bps, a.pbr, 2, "주가 기준일이나 BPS 시점이 다른지 확인하세요.")

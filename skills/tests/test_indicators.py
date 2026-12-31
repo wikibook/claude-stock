@@ -97,6 +97,26 @@ class DateParsing(unittest.TestCase):
         self.assertEqual(res["자료"]["거래일"], 5)
         self.assertEqual(res["자료"]["시작"], "2026-01-05")
 
+    def test_rejects_bad_time_and_mixed_separators(self):
+        """정오표 078: 잘못된 시각, 섞이거나 빠진 구분자, 2월 30일은 거부한다."""
+        rows = prices(20)
+        bad = ["2026-12-31 99:99", "2026-01-05 24:00", "2026-1231", "2026-12/31",
+               "2026.12-31", "2026-02-30", "2023-02-29"]
+        for i, s in enumerate(bad):
+            rows[i] = (s, rows[i][1])
+        res = run_json("tech", csv_file(rows))
+        self.assertEqual(res["자료"]["거래일"], 20 - len(bad))
+        self.assertTrue(any("%d행" % len(bad) in n for n in res["주의"]))
+
+    def test_leap_day_and_valid_time_accepted(self):
+        rows = [("2024-02-28", 100), ("2024-02-29", 101), ("2024.03.04 15:30", 102),
+                ("2024/03/05T15:30:00", 103), ("20240306", 104)]
+        res = run_json("tech", csv_file(rows))
+        self.assertEqual(res["자료"]["거래일"], 5)
+        self.assertEqual(res["자료"]["시작"], "2024-02-28")
+        self.assertEqual(res["자료"]["끝"], "2024-03-06")
+        self.assertFalse(any("제외했습니다" in n for n in res["주의"]))
+
 
 class RatioInputs(unittest.TestCase):
     """S11: 음수 주가와 NaN을 거부하고 JSON에 NaN을 쓰지 않는다."""
@@ -185,12 +205,31 @@ class JumpWarning(unittest.TestCase):
         rows = prices(30)
         rows[10] = (rows[10][0], rows[9][1] * 1.31)
         res = run_json("tech", csv_file(rows))
-        msg = [n for n in res["주의"] if "넘게 변한 날" in n]
+        msg = [n for n in res["주의"] if "넘게 변한 구간" in n]
         self.assertEqual(len(msg), 1)
         self.assertIn("30%", msg[0])
+        self.assertIn(rows[10][0], msg[0])
+        self.assertNotIn("하루에", msg[0])
+        self.assertNotIn("비어 있을 수", msg[0])  # 제외한 행이 없으면 누락 안내를 붙이지 않는다
         rows[10] = (rows[10][0], rows[9][1] * 1.29)
         res = run_json("tech", csv_file(rows))
-        self.assertFalse(any("넘게 변한 날" in n for n in res["주의"]))
+        self.assertFalse(any("넘게 변한 구간" in n for n in res["주의"]))
+
+    def test_jump_message_mentions_dropped_rows(self):
+        """정오표 079: 제외된 행이 있으면 급등락 문구에 거래일 누락 가능성을 함께 적는다."""
+        rows = prices(30)
+        rows[9] = ("2026-02-31", rows[9][1])
+        rows[10] = (rows[10][0], rows[8][1] * 1.31)
+        res = run_json("tech", csv_file(rows))
+        self.assertEqual(res["자료"]["거래일"], 29)
+        msg = [n for n in res["주의"] if "넘게 변한 구간" in n]
+        self.assertEqual(len(msg), 1)
+        self.assertIn("비어 있을 수", msg[0])
+
+    def test_trading_days_note_present(self):
+        """정오표 080: '거래일'이 유효 종가 행 수임을 결과에 적는다."""
+        res = run_json("tech", csv_file(prices(30)))
+        self.assertIn("유효한 종가 행 수", res["거래일 설명"])
 
 
 if __name__ == "__main__":

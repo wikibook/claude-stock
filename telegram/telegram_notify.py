@@ -8,14 +8,21 @@ Settings come from telegram_config.txt (JSON) next to this file:
     chat_id       who the bot sends to. Set it explicitly with --set-chat-id after
                   reviewing the candidates that --resolve lists. Never guessed.
     chat_id_bot   written automatically: the bot id the chat_id was saved for, so a
-                  changed token is detected before anything is sent
+                  changed token is detected before anything is sent. A file that has
+                  chat_id but no chat_id_bot (older config, or chat_id typed by hand)
+                  is refused until --set-chat-id has saved it again.
 
 Environment variables TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID can replace the file.
 Set both or neither: a token from one place and a chat_id from another is refused.
+The pair is taken as set deliberately by an administrator and used as is, without
+the chat_id_bot check.
 
 Usage:
     python telegram_notify.py --resolve              # list chats that have messaged the bot
-    python telegram_notify.py --set-chat-id 123456   # verify and save the recipient
+                                                     # (TELEGRAM_BOT_TOKEN is accepted here)
+    python telegram_notify.py --set-chat-id 123456   # verify and save the recipient; uses the
+                                                     # bot_token in the file only, refused while
+                                                     # TELEGRAM_BOT_TOKEN is set
     python telegram_notify.py --test                 # send a harmless test message
     python telegram_notify.py "your message"
     echo "your message" | python telegram_notify.py
@@ -208,7 +215,13 @@ def load_config():
             "chat_id is empty in %s -- run: python telegram_notify.py --resolve, "
             "then --set-chat-id <id>" % CONFIG_PATH
         )
-    if saved_for and saved_for != _bot_id(token):
+    if not saved_for:
+        raise RuntimeError(
+            "chat_id was saved without chat_id_bot in %s (older config, or chat_id typed "
+            "by hand) -- run: python telegram_notify.py --set-chat-id %s to confirm the "
+            "recipient and save it again; nothing was sent" % (CONFIG_PATH, chat_id)
+        )
+    if saved_for != _bot_id(token):
         raise RuntimeError(
             "bot_token has changed since chat_id was saved -- run --resolve and "
             "--set-chat-id again so the message goes to the right chat"
@@ -241,8 +254,21 @@ def send(text, silent=False):
     return True
 
 
-def _token_for_setup():
+def _token_for_setup(allow_env=True):
+    """Return (token, cfg) for the setup commands.
+
+    --resolve only reads, so TELEGRAM_BOT_TOKEN may stand in for the file.
+    --set-chat-id writes chat_id_bot next to the token it belongs to, so it uses
+    the bot_token in the file only; with TELEGRAM_BOT_TOKEN set it is refused
+    rather than risk recording a chat_id for a different bot.
+    """
     env_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    if env_token and not allow_env:
+        raise RuntimeError(
+            "TELEGRAM_BOT_TOKEN is set, but --set-chat-id uses only the bot_token in %s -- "
+            "unset TELEGRAM_BOT_TOKEN to save the chat_id in the file, or keep the "
+            "environment variables and set TELEGRAM_CHAT_ID yourself" % CONFIG_PATH
+        )
     cfg = _read_config(required=not env_token)
     token = env_token or str(cfg.get("bot_token", "")).strip()
     if _is_placeholder(token):
@@ -252,7 +278,7 @@ def _token_for_setup():
 
 def _cmd_resolve(allow_groups):
     """List candidate chats. Does not save anything."""
-    token, cfg = _token_for_setup()
+    token, cfg = _token_for_setup(allow_env=True)
     bot = check_bot(token, cfg.get("bot_username", ""))
     print("bot:     @%s" % bot.get("username"))
 
@@ -269,8 +295,12 @@ def _cmd_resolve(allow_groups):
         print("  %-16s %s" % (chat_id, _describe(chat)))
     print("")
     print("select your chat ID and save it with:")
-    print("  python telegram_notify.py --set-chat-id <id>")
-    if not allow_groups:
+    if allow_groups:
+        print("  python telegram_notify.py --set-chat-id <id> --allow-groups")
+        print("groups and channels are included above; make sure the chat you pick is the")
+        print("one you intend to receive these messages.")
+    else:
+        print("  python telegram_notify.py --set-chat-id <id>")
         print("(groups and channels are hidden; add --allow-groups to list them)")
     return 0
 
@@ -280,9 +310,7 @@ def _cmd_set_chat_id(chat_id, allow_groups):
     chat_id = str(chat_id).strip()
     if not chat_id.lstrip("-").isdigit():
         raise RuntimeError("chat_id must be a number, got %r" % chat_id)
-    token, cfg = _token_for_setup()
-    if not cfg and not os.path.exists(CONFIG_PATH):
-        raise RuntimeError("--set-chat-id needs %s; with environment variables set TELEGRAM_CHAT_ID instead" % CONFIG_PATH)
+    token, cfg = _token_for_setup(allow_env=False)
 
     check_bot(token, cfg.get("bot_username", ""))
     chat = _call(token, "getChat", {"chat_id": chat_id})
