@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- site/build.py가 만든 파일입니다. 원본 Markdown을 고친 뒤 python site/build.py 를 실행합니다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIS Trading MCP 설치 및 연결 프롬프트 (AI 에이전트용) · 코딩 없이 시작하는 AI 주식 투자</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
+  <nav><a href="../skills/">클로드 스킬</a><a href="../setup/">KIS Trading MCP</a><a href="../telegram/">텔레그램 알림</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
+</header>
+<main>
+<h1 id="kis-trading-mcp-설치-및-연결-프롬프트-ai-에이전트용">KIS Trading MCP 설치 및 연결 프롬프트 (AI 에이전트용)</h1>
+<p>이 문서의 내용은 <a href="index.html">설치 및 연결 가이드</a>로 합쳐졌습니다. 책에 안내된 '복사 시작'부터 '복사 끝'까지 대신 가이드 맨 위의 상자를 복사합니다. English: <a href="index.en.html">README.en.md</a>.</p>
+<p class="source"><a href="https://github.com/wikibook/claude-stock/blob/main/setup/AGENTS.md">GitHub에서 원본 보기</a></p>
+</main>
+<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<script>
+document.querySelectorAll("pre > code.language-text").forEach(code => {
+  const pre = code.parentElement, en = document.documentElement.lang == "en", b = document.createElement("button");
+  b.type = "button"; b.className = "copy"; b.textContent = en ? "Copy" : "복사";
+  b.onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(code.textContent.trimEnd()) : Promise.reject())
+    .catch(() => { getSelection().selectAllChildren(code); document.execCommand("copy"); })
+    .then(() => { b.textContent = en ? "Copied" : "복사됨"; setTimeout(() => b.textContent = en ? "Copy" : "복사", 1500); });
+  pre.append(b);
+});
+</script>
+</body>
+</html>

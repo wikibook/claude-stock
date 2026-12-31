@@ -1,6 +1,20 @@
-# KIS Trading MCP setup guide (manual installation)
+# KIS Trading MCP setup guide
 
-This guide explains how to run the Korea Investment & Securities (KIS) Trading MCP server locally and connect it to an AI tool such as Claude Desktop. Installation time varies by system. To delegate installation to a local command-capable agent (Claude Code, Claude Cowork, Codex CLI, or Cursor CLI), use the prompt in [AGENTS.en.md](AGENTS.en.md). 한국어 안내: [README.md](README.md).
+> [!TIP]
+> **Let an AI agent install it for you**
+>
+> To delegate the installation to an AI agent that can run commands on your PC, such as Claude Code, Claude Cowork, Codex CLI (OpenAI), or Cursor CLI (`cursor-agent`), finish the "Preparation" steps and `kis.env` from step 2, then copy the box below and paste it into the agent.
+>
+> ```text
+> Install and start the Korea Investment & Securities (KIS) Trading MCP server on my computer, then connect it to the AI tool I use. I will provide instructions in plain language; you will execute commands, edit files, and verify each step. Use only my paper-trading account.
+> Read https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/README.en.md in full, not a summary, and follow steps 1 to 6 in order. If you cannot read that URL, run git clone https://github.com/wikibook/claude-stock and read setup/README.en.md.
+> Installation check: actually call a KIS Trading MCP tool on the paper account to fetch the current price of Samsung Electronics (005930). A web-search result or generated value is FAIL. Registering the server in the MCP host I use (Claude Desktop, Cursor, or Codex) is the host integration check, reported separately. If no host has been specified, ask me first.
+> Mandatory requirements: read the App Key, App Secret, account number, HTS ID, and MCP_ACCESS_TOKEN only from kis.env in the working folder and never put them in chat, logs, or quoted commands. If kis.env is missing or a value is empty, do not create it; ask me. If I paste a secret into the chat, do not use it; ask me to provide it through the file again. Do not place live orders or make transfers. Never replace an existing configuration file wholesale; back it up and add only the kis-trade-mcp entry. Ask me before deleting any existing container or file. Do not expose the local server to the internet. Do not add a setting that auto-approves every tool of the server.
+> On Windows use PowerShell, curl.exe instead of curl, and NUL instead of /dev/null. Ask me to install and start Docker, sign in to the agent, open the account and obtain keys, relaunch GUI apps, and check the connector list. If you cannot run commands in this environment, stop and tell me.
+> If a step fails, report the step, the command with secrets replaced by <masked>, a summary of the actual output or error, and the latest commit date of the code (git log -1 --format=%cd). Finish with the installation check and the host integration check, each marked PASS, FAIL, or USER CONFIRMATION NEEDED.
+> ```
+
+This guide explains how to run the Korea Investment & Securities (KIS) Trading MCP server locally and connect it to an AI tool such as Claude Desktop. Installation time varies by system. 한국어 안내: [README.md](README.md).
 
 This guide assumes a local MCP connection on your own PC. Connection requirements and execution permissions of web-based AI services differ by product and plan. Do not expose the local server to the internet for this exercise.
 
@@ -48,7 +62,7 @@ cd "MCP/Kis Trading MCP"
 docker build -t kis-trade-mcp .
 ```
 
-On October 27, 2026, KIS fixed two issues in the official repository: order, modification, and cancellation requests failing with `order_cash() got an unexpected keyword argument 'CANO'`, and live and paper-trading calls overwriting each other's access-token files on the same day (see the commits above). Build versions containing these fixes without applying the older patches in this repository's `patches/` folder.
+On October 27, 2026, KIS fixed two issues in the official repository: order, modification, and cancellation requests failing with `order_cash() got an unexpected keyword argument 'CANO'`, and live and paper-trading calls overwriting each other's access-token files on the same day (see the commits above). Versions containing these fixes build without any patch.
 
 If you built the image from code downloaded before 2026-10-27, clone the repository again, rebuild the image, and recreate the container in step 3.
 
@@ -228,7 +242,7 @@ The table lists common causes and remedies. If a problem persists, check the key
 | `모의투자 처리계좌의 ID와 사용자정보가 상이` (paper-account ID and user information do not match) | Key from an expired paper account | Follow step 8 to change to the new account and keys |
 | `INVALID_CHECK_ACNO` (`OPSQ2000`) | A new account number is being used with a key issued for the old account | Get a key for the new account number as described in step 8 |
 | The revisable/cancellable-order query (`inquire_psbl_rvsecncl`) returns `OPSQ0002 없는 서비스 코드` (service code does not exist) | That query is unavailable in paper trading | Check open orders through the order/execution history query (`inquire_daily_ccld`) instead (verified October 2026) |
-| You delegated to an AI agent and it stops at the first command | The agent (Cursor, Codex, Claude Code) is not logged in, or `kis.env` is not in the working folder | Log in interactively and create `kis.env` first, then restart (see the top of [AGENTS.en.md](AGENTS.en.md)) |
+| You delegated to an AI agent and it stops at the first command | The agent (Cursor, Codex, Claude Code) is not logged in, or `kis.env` is not in the working folder | Log in interactively and create `kis.env` first, then restart |
 
 ### Advanced environments: Windows over SSH or unattended, WSL2
 

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- site/build.py가 만든 파일입니다. 원본 Markdown을 고친 뒤 python site/build.py 를 실행합니다. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIS Trading MCP installation and connection prompt · 코딩 없이 시작하는 AI 주식 투자</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
+  <nav><a href="../skills/">클로드 스킬</a><a href="../setup/">KIS Trading MCP</a><a href="../telegram/">텔레그램 알림</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
+</header>
+<main>
+<h1 id="kis-trading-mcp-installation-and-connection-prompt">KIS Trading MCP installation and connection prompt</h1>
+<p>This content has moved to the <a href="index.en.html">setup guide</a>. Copy the box at the top of that guide instead of the former 'COPY START' to 'COPY END' block. 한국어: <a href="index.html">README.md</a>.</p>
+<p class="source"><a href="https://github.com/wikibook/claude-stock/blob/main/setup/AGENTS.en.md">GitHub에서 원본 보기</a></p>
+</main>
+<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<script>
+document.querySelectorAll("pre > code.language-text").forEach(code => {
+  const pre = code.parentElement, en = document.documentElement.lang == "en", b = document.createElement("button");
+  b.type = "button"; b.className = "copy"; b.textContent = en ? "Copy" : "복사";
+  b.onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(code.textContent.trimEnd()) : Promise.reject())
+    .catch(() => { getSelection().selectAllChildren(code); document.execCommand("copy"); })
+    .then(() => { b.textContent = en ? "Copied" : "복사됨"; setTimeout(() => b.textContent = en ? "Copy" : "복사", 1500); });
+  pre.append(b);
+});
+</script>
+</body>
+</html>

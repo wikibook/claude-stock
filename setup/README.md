@@ -1,6 +1,20 @@
-# KIS Trading MCP 설치 및 연결 가이드 (직접 설치)
+# KIS Trading MCP 설치 및 연결 가이드
 
-한국투자증권 KIS Trading MCP 서버를 PC에 설치하고 클로드 데스크톱(Claude Desktop) 등의 AI 도구에 연결하는 방법입니다. 설치 시간은 사용 환경에 따라 달라집니다. Claude Code, Claude Cowork, Codex CLI, Cursor CLI 등 로컬 명령을 실행할 수 있는 AI 에이전트에 설치를 맡기려면 [AGENTS.md](AGENTS.md)의 프롬프트를 사용합니다. English version: [README.en.md](README.en.md).
+> [!TIP]
+> **AI에게 자동 설치 시키기**
+>
+> Claude Code, Claude Cowork, Codex CLI(OpenAI), Cursor CLI(`cursor-agent`) 등 PC에서 명령을 실행할 수 있는 AI 에이전트에 설치를 맡기려면 '설치 전에 직접 진행할 작업'과 2단계의 `kis.env` 작성을 마친 뒤 아래 상자의 내용을 복사하여 에이전트에 붙여 넣습니다.
+>
+> ```text
+> 내 PC에 한국투자증권 KIS Trading MCP 서버를 설치하고 실행한 뒤 내가 사용하는 AI 도구에 연결한다. 나는 자연어로 지시하며, 명령 실행·파일 작성·검증은 네가 수행한다. 모의투자 계좌만 사용한다.
+> 설치 절차는 https://raw.githubusercontent.com/wikibook/claude-stock/main/setup/README.md 를 요약본이 아닌 원문 그대로 읽고 1단계부터 6단계까지 순서대로 따른다. 주소를 읽을 수 없으면 git clone https://github.com/wikibook/claude-stock 으로 받아 setup/README.md를 읽는다.
+> 설치 검증: 모의투자 기준으로 KIS Trading MCP 도구를 실제 호출해 삼성전자(005930) 현재가를 조회한다. 웹 검색 결과나 추정값은 FAIL이다. 내가 쓰는 MCP 호스트(Claude Desktop, Cursor, Codex 중 하나)에 서버를 등록하는 호스트 연동 검증은 설치 검증과 별도로 보고한다. 호스트가 지정되지 않았다면 먼저 나에게 묻는다.
+> 필수 준수 사항: App Key, App Secret, 계좌번호, HTS ID, MCP_ACCESS_TOKEN은 작업 폴더의 kis.env에서만 읽고 채팅·로그·명령 인용에 노출하지 않는다. kis.env가 없거나 값이 비어 있으면 생성하지 말고 나에게 요청한다. 내가 채팅에 비밀 값을 붙여 넣으면 그 값을 쓰지 말고 파일로 다시 받는다. 실전 주문이나 이체를 실행하지 않는다. 기존 설정 파일은 통째로 바꾸지 않고 백업한 뒤 kis-trade-mcp 항목만 추가한다. 기존 컨테이너나 파일을 삭제하기 전에는 나에게 확인받는다. 로컬 서버를 인터넷에 공개하지 않는다. 서버 전체 도구를 자동 승인하는 설정은 넣지 않는다.
+> Windows에서는 PowerShell을 사용하며 curl 대신 curl.exe, /dev/null 대신 NUL을 사용한다. Docker 설치와 실행, 에이전트 로그인, 계좌 개설과 키 발급, GUI 앱 재시작과 커넥터 확인은 나에게 요청한다. 명령을 실행하지 못하는 환경이면 중단하고 알린다.
+> 작업이 중단되면 단계, 실행한 명령(인증 정보는 <마스킹>), 실제 출력 또는 오류 요약, 받은 코드의 최신 커밋 날짜(git log -1 --format=%cd)를 보고한다. 마지막에 설치 검증과 호스트 연동 검증 결과를 각각 PASS, FAIL, 사용자 확인 필요 중 하나로 정리한다.
+> ```
+
+한국투자증권 KIS Trading MCP 서버를 PC에 설치하고 클로드 데스크톱(Claude Desktop) 등의 AI 도구에 연결하는 방법입니다. 설치 시간은 사용 환경에 따라 달라집니다. English version: [README.en.md](README.en.md).
 
 이 문서는 로컬 PC에서 실행하는 MCP 서버의 연결을 기준으로 작성했습니다. 웹 기반 AI 서비스의 연결 요건과 실행 권한은 제품 및 요금제에 따라 다릅니다. 실습을 위해 로컬 서버를 인터넷에 공개하지 않습니다.
 
@@ -48,7 +62,7 @@ cd "MCP/Kis Trading MCP"
 docker build -t kis-trade-mcp .
 ```
 
-2026년 10월 27일 한국투자증권 공식 저장소에서 주문·정정·취소 시 발생하던 `order_cash() got an unexpected keyword argument 'CANO'` 오류와 실전·모의투자 환경의 접속 토큰 저장 파일 중복 문제가 수정되었습니다(위 표의 커밋 참조). 수정 사항이 반영된 버전은 별도 패치 없이 빌드합니다. 이 저장소의 `patches/` 폴더는 이전 버전용이므로 적용하지 않습니다.
+2026년 10월 27일 한국투자증권 공식 저장소에서 주문·정정·취소 시 발생하던 `order_cash() got an unexpected keyword argument 'CANO'` 오류와 실전·모의투자 환경의 접속 토큰 저장 파일 중복 문제가 수정되었습니다(위 표의 커밋 참조). 수정 사항이 반영된 버전은 별도 패치 없이 빌드합니다.
 
 2026년 10월 27일 이전 코드로 이미지를 빌드했다면 저장소를 다시 내려받아 이미지를 빌드하고 3단계에서 컨테이너를 재생성합니다.
 
@@ -228,7 +242,7 @@ AI 도구의 정책이나 권한에 따라 주문 기능이 제한될 수 있습
 | `모의투자 처리계좌의 ID와 사용자정보가 상이` | 기간이 끝난 모의 계좌의 키 | 8절에 따라 새 계좌와 키로 바꾸기 |
 | `INVALID_CHECK_ACNO` (`OPSQ2000`) | 예전 계좌로 받은 키에 새 계좌번호를 사용 | 8절에 따라 새 계좌번호용 키 받기 |
 | 정정·취소 가능 주문 조회(`inquire_psbl_rvsecncl`)에서 `OPSQ0002 없는 서비스 코드` | 모의투자에서 지원하지 않는 조회 | 주문체결 조회(`inquire_daily_ccld`)로 미체결 확인(2026-10 확인) |
-| AI 에이전트가 첫 명령을 실행하지 못함 | 에이전트 로그인 누락 또는 작업 폴더에 `kis.env` 없음 | 에이전트에 직접 로그인하고 `kis.env`를 생성한 뒤 재실행([AGENTS.md](AGENTS.md) 참조) |
+| AI 에이전트가 첫 명령을 실행하지 못함 | 에이전트 로그인 누락 또는 작업 폴더에 `kis.env` 없음 | 에이전트에 직접 로그인하고 `kis.env`를 생성한 뒤 재실행 |
 
 ### 고급 환경: SSH·무인 세션의 Windows, WSL2
 
