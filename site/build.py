@@ -26,10 +26,10 @@ TITLE = "코딩 없이 시작하는 AI 주식 투자"
 PUBLISH_DIRS = ("README.md", "setup/", "telegram/", "skills/")  # 공개 대상. 그 밖의 Markdown은 사이트에 넣지 않습니다.
 
 TEXT = {
-    "nav": [("setup/", "KIS Trading MCP"), ("telegram/", "텔레그램 연결"), ("skills/", "클로드 스킬")],
+    "nav": [("setup/", "KIS Trading MCP 연결"), ("telegram/", "텔레그램 연결"), ("skills/", "추가 스킬 연결")],
     "source": "GitHub에서 원본 보기", "footer": "《{site}》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 {date} 기준",
     "copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.",
-    "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다.", "tip": "안내", "toc": "목차",
+    "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사해 주세요.", "tip": "안내", "toc": "목차",
 }
 
 PAGE = """<!DOCTYPE html>

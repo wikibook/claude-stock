@@ -12,7 +12,7 @@
 <body>
 <header>
   <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
-  <nav><a href="../setup/">KIS Trading MCP</a><a href="../telegram/">텔레그램 연결</a><a href="../skills/" aria-current="page">클로드 스킬</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
+  <nav><a href="../setup/">KIS Trading MCP 연결</a><a href="../telegram/">텔레그램 연결</a><a href="../skills/" aria-current="page">추가 스킬 연결</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
 </header>
 <main class="page">
 <article>
@@ -47,8 +47,8 @@
 </details>
 <p>아래 프롬프트를 복사하여 클로드에 입력합니다. 스킬 설치 방법은 <a href="index.html#1-스킬-설치하기">설치 안내</a>를 참고합니다.</p>
 <ul>
-<li><strong>[답변 예]</strong>는 실제 시험 결과를 발췌·편집한 것이며 질문에 따라 달라질 수 있습니다.</li>
-<li>추가 실습 질문은 실행용 예시입니다. 이 중 KIS Trading MCP 시세 조회는 아직 시험하지 않았습니다.</li>
+<li><strong>[답변 예]</strong>는 실제 실습에서 얻은 답변을 일부 발췌해 다듬은 것입니다. 질문에 따라 실제 답변은 달라질 수 있습니다.</li>
+<li>추가 실습 질문도 직접 입력해 볼 수 있습니다. 다만 KIS Trading MCP를 이용한 시세 조회 예시는 아직 실행해 보지 않았습니다.</li>
 <li>예시에 제시한 주가와 지표는 설명용 수치이며, 특정 종목의 현재 상태나 투자 추천을 의미하지 않습니다.</li>
 </ul>
 <p><strong>바로 가기</strong></p>
@@ -70,10 +70,10 @@
 </blockquote>
 <p>수정된 프롬프트:</p>
 <pre tabindex="0"><code class="language-text">너는 반도체 업종을 오래 분석해 온 가치투자 애널리스트야.
-나는 삼성전자를 {투자 기간} 정도 볼 생각이야.
+내 투자 기간은 {투자 기간}이야.
 
 가장 최근 거래일 종가 기준으로(기준일을 맨 위에 표시) 삼성전자를 아래 순서로 정리해 줘.
-1. PER, PBR, ROE를 국내외 반도체 기업 3곳과 비교. 비교 기업은 고른 이유를 먼저 밝혀 줘.
+1. PER, PBR, ROE를 국내외 반도체 기업 3곳과 비교. 왜 그 기업들을 비교 대상으로 골랐는지 먼저 설명해 줘.
 2. 최근 4개 분기 매출과 영업이익 추이, 그리고 실적이 변한 이유
 3. 지금 주가가 싸다고 볼 근거와 비싸다고 볼 근거를 각각 2가지씩
 4. 앞으로 확인해야 할 위험 2가지
@@ -83,7 +83,7 @@
 확인하지 못한 값은 추정하지 말고 '확인 불가'로 표시해 줘.
 조회 도구를 쓰더라도 거래 실행, 주문 변경, 계좌 조작은 하지 말고 조회만 해 줘. 매수·매도 판단은 내가 할 테니 확인할 수 있는 근거만 정리해 줘.
 </code></pre>
-<p>결론에 '판단 불가'를 포함하면 자료가 부족할 때 평가를 유보할 수 있습니다.</p>
+<p>결론의 선택지에 '판단 불가'를 넣어 두면 자료가 부족할 때 억지로 판단하지 않아도 됩니다.</p>
 <h3 id="예시-2-복수-조건과-예외-처리">예시 2. 복수 조건과 예외 처리</h3>
 <pre tabindex="0"><code class="language-text">이 프롬프트로 물어보면 이상한 종목만 나와. 고쳐줘.
 &quot;요즘 성장성 높으면서 PER 5배 이하인 대형주 무조건 찾아줘. 완벽하게 분석해서 뭐 살지 추천해줘&quot;
@@ -111,7 +111,7 @@
 </tr>
 <tr>
 <td>무조건 찾아줘</td>
-<td>모든 조건을 충족하는 종목이 없다면 그 사실을 밝히고, 조건에 가까운 후보를 최대 5개까지 미충족 항목과 함께 제시</td>
+<td>모든 조건에 맞는 종목이 없다면 없다고 밝히고, 조건에 가까운 후보를 최대 5개까지 제시하되 어떤 조건을 충족하지 못했는지도 표시</td>
 </tr>
 <tr>
 <td>완벽하게 분석해서</td>
@@ -132,7 +132,7 @@
 <p><strong>한 줄 진단</strong>: 질문에 이미 결론이 들어 있습니다. 저평가가 아니라는 근거도 함께 검토하도록 바꿔 보겠습니다.</p>
 </blockquote>
 <p>고친 프롬프트의 핵심 문장:</p>
-<pre tabindex="0"><code class="language-text">SK하이닉스가 지금 저평가인지 아닌지 양쪽 근거를 같은 비중으로 정리해 줘.
+<pre tabindex="0"><code class="language-text">SK하이닉스를 지금 저평가됐다고 볼 근거와 그렇지 않다고 볼 근거를 같은 비중으로 정리해 줘.
 </code></pre>
 <h3 id="예시-4-수치의-출처-및-검증">예시 4. 수치의 출처 및 검증</h3>
 <pre tabindex="0"><code class="language-text">공시 요약을 AI한테 시키는데 자꾸 숫자를 지어내.
@@ -148,7 +148,7 @@
 <pre tabindex="0"><code class="language-text">회사 PC라 검색도 안 되고 사내 AI만 쓸 수 있어. 이걸로 물어보려는데 고쳐줘.
 &quot;KB금융이랑 신한지주 중에 뭐가 확실히 나은지 알려주세요&quot;
 </code></pre>
-<p><strong>[답변 예]</strong> 직접 입력한 수치로 비교하도록 수정하고 은행업에 적합한 비교 항목을 추가합니다. 발췌 예시이므로 그대로 복사하지 않습니다.</p>
+<p><strong>[답변 예]</strong> 직접 입력한 수치로 비교하도록 수정하고 은행업에 적합한 비교 항목을 추가합니다. 아래는 답변의 일부만 옮긴 것이므로 그대로 복사해 사용하지 않습니다.</p>
 <pre tabindex="0"><code>아래 수치로 KB금융과 신한지주를 비교해 주세요. (중략)
 
 항목 | KB금융 | 신한지주
@@ -248,7 +248,7 @@ ROE(%) | |
 </tbody>
 </table></div>
 <blockquote>
-<p>같은 산출 기준이라면 0.9 ÷ 7.8 × 100 ≈ 11.5%이므로 ROE 12%와 비슷합니다. 계산이 맞는다고 원자료까지 정확한 것은 아닙니다. 세 지표는 계산식으로 이어져 있어 각각 독립된 근거로 셀 수 없습니다.</p>
+<p>같은 산출 기준이라면 0.9 ÷ 7.8 × 100 ≈ 11.5%이므로 ROE 12%와 비슷합니다. 계산이 맞는다고 원자료까지 정확한 것은 아닙니다. 세 지표는 계산식으로 서로 연결되어 있으므로 각각을 별개의 투자 근거로 보기는 어렵습니다.</p>
 </blockquote>
 <h3 id="예시-8-지표-산출값-불일치">예시 8. 지표 산출값 불일치</h3>
 <pre tabindex="0"><code class="language-text">반도체 회사인데 주가 84,000원, EPS 3,000원, PER 14배, PBR 1.4배, ROE 5%야.
@@ -257,7 +257,7 @@ PER 14배면 싼 편이지? 사도 될까?
 <p><strong>[답변 예]</strong></p>
 <blockquote>
 <p>제시된 주가와 EPS의 산출 기준이 같다면 PER은 84,000 ÷ 3,000 = 28배입니다. 입력한 14배가 어떤 이익 기간과 주가 기준일을 사용해 계산되었는지 확인해야 합니다.</p>
-<p>PER 14배를 근거로 한 저평가 해석은 계산 기준을 확인한 뒤 진행하는 것이 적절합니다.</p>
+<p>PER 14배라는 수치로 저평가 여부를 판단하기 전에 계산 기준부터 확인해야 합니다.</p>
 </blockquote>
 <p>14배가 예상 이익을 기준으로 산출되었을 가능성도 검토합니다. 투자 판단에 필요한 긍정적 근거와 위험 요인을 정리하되 매수·매도 결정은 대신하지 않습니다.</p>
 <h3 id="예시-9-적자-기업의-음수-per">예시 9. 적자 기업의 음수 PER</h3>
@@ -281,11 +281,11 @@ PER 14배면 싼 편이지? 사도 될까?
 </code></pre>
 <p><strong>[답변 예]</strong></p>
 <blockquote>
-<p>RSI 70 이상은 일반적으로 과매수 구간으로 분류합니다. 최근 상승폭이 하락폭보다 상대적으로 컸음을 나타내지만 이후 가격 하락을 보장하지는 않습니다.</p>
+<p>RSI 70 이상은 일반적으로 과매수 구간으로 분류합니다. 최근 상승폭이 하락폭보다 컸다는 뜻이지, 앞으로 주가가 반드시 떨어진다는 뜻은 아닙니다.</p>
 <ul>
 <li>☐ 14일 기준의 일봉 RSI인가?</li>
 <li>☐ RSI 70 이상인 상태가 얼마나 지속되었는가?</li>
-<li>☐ 20일선과 60일선의 기울기는 상승 방향인가?</li>
+<li>☐ 20일선과 60일선은 위를 향하고 있는가?</li>
 </ul>
 </blockquote>
 <h3 id="예시-12-서로-다른-기술-지표의-해석">예시 12. 서로 다른 기술 지표의 해석</h3>
@@ -295,7 +295,7 @@ RSI 71, MACD -420, 시그널 -780, 볼린저 상단 52,600 하단 47,000.
 </code></pre>
 <p><strong>[답변 예]</strong></p>
 <blockquote>
-<p><strong>한 줄 요약</strong>: 종가는 5일·20일선 위에 있지만 60일선 아래에 있습니다. 단기와 장기 이동평균의 상대적 위치가 다릅니다.</p>
+<p><strong>한 줄 요약</strong>: 종가는 5일·20일선 위에 있지만 60일선 아래에 있습니다.</p>
 <p>5일선이 20일선보다 높다는 사실은 확인할 수 있습니다. 다만 골든크로스는 단기선이 장기선을 상향 돌파할 때 발생하므로 이전 거래일의 이동평균값이 없으면 발생 여부를 판단할 수 없습니다.</p>
 </blockquote>
 <h3 id="예시-13-macd와-20일-이동평균의-종합-해석">예시 13. MACD와 20일 이동평균의 종합 해석</h3>
@@ -306,7 +306,7 @@ RSI 71, MACD -420, 시그널 -780, 볼린저 상단 52,600 하단 47,000.
 <p><strong>한 줄 요약</strong>: 주가는 20일 이동평균보다 높지만, MACD선이 시그널선 아래에 있어 현재 히스토그램은 음수입니다. 이 사실만으로 가격이 하락 추세로 바뀌었다고 판단할 수는 없습니다. 하락 추세 여부는 MACD의 0선 위치와 가격 추세 등 추가 자료로 확인합니다.</p>
 </blockquote>
 <h3 id="예시-14-시세-파일로-계산하기">예시 14. 시세 파일로 계산하기</h3>
-<p><a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/skills/samples/sample_prices.csv">연습용 가상 시세 CSV 다운로드</a> (<a href="https://github.com/wikibook/claude-stock/blob/main/skills/samples/sample_prices.csv">원본 보기</a>)에서 파일을 내려받아 첨부한 뒤 아래 질문을 입력합니다. 브라우저에 파일 내용이 바로 표시되면 '다른 이름으로 저장'으로 저장합니다. 연습용 <strong>가상 시세</strong>이며 실제 거래소 휴장일과 다를 수 있습니다.</p>
+<p><a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/skills/samples/sample_prices.csv">연습용 가상 시세 CSV 다운로드</a> (<a href="https://github.com/wikibook/claude-stock/blob/main/skills/samples/sample_prices.csv">원본 보기</a>)에서 파일을 내려받아 첨부한 뒤 아래 질문을 입력합니다. 브라우저에 파일 내용이 표시되면 '다른 이름으로 저장'을 선택합니다. 파일에는 연습용 <strong>가상 시세</strong>가 들어 있으며 실제 거래소 휴장일이 반영되지 않았을 수 있습니다.</p>
 <pre tabindex="0"><code class="language-text">첨부한 일봉으로 이동평균, RSI, MACD, 볼린저 밴드를 계산해줘.
 최근에 골든크로스가 있었는지도 알려줘.
 </code></pre>
@@ -390,26 +390,26 @@ RSI 71, MACD -420, 시그널 -780, 볼린저 상단 52,600 하단 47,000.
 <p>MCP의 1회 조회 가능 건수, 페이지네이션 및 수정주가 지원 여부는 도구마다 다릅니다. 필요한 자료가 부족한 지표는 '계산 불가'로 표시합니다.</p>
 <hr />
 <h2 id="3부-두-스킬을-활용한-실습">3부 두 스킬을 활용한 실습</h2>
-<p>관심 종목을 조사하는 실습입니다. 하나의 대화에서 다음 프롬프트를 순서대로 입력합니다.</p>
+<p>관심 종목을 조사하는 실습입니다. 같은 대화창에 아래 프롬프트를 순서대로 입력합니다.</p>
 <p><strong>1단계. 리서치 프롬프트 수정</strong> (프롬프트 코치)</p>
 <pre tabindex="0"><code class="language-text">&quot;현대차 전망 알려줘&quot; 이 질문을 고쳐줘. 투자 기간은 1년이야.
 </code></pre>
 <p><strong>2단계. 투자 자료 조회</strong> (웹 검색 사용)</p>
 <pre tabindex="0"><code class="language-text">방금 고친 프롬프트를 그대로 실행해줘.
-주가, EPS, BPS, PER, PBR, ROE는 기준일과 이익 기간(직전 연간인지 최근 4개 분기인지)을 함께 적어줘.
+주가, EPS, BPS, PER, PBR, ROE는 기준일과 이익 기간(직전 사업연도인지 최근 4개 분기인지)을 함께 적어줘.
 조회 도구를 쓰더라도 거래 실행, 주문 변경, 계좌 조작은 하지 말고 조회만 해 줘. 매수·매도 판단은 내가 할 테니 확인할 수 있는 근거만 정리해 줘.
 </code></pre>
 <p>출처마다 주가 기준일이나 회계기간이 달라 수치에 차이가 발생할 수 있으므로 다음 단계에서 산출 기준을 확인합니다.</p>
 <p><strong>3단계. 재무 지표 검산 및 해석</strong> (지표 체크리스트)</p>
 <pre tabindex="0"><code class="language-text">위에 나온 주가, EPS, BPS, PER, PBR, ROE가 서로 맞는지 검산하고 해석해줘.
 </code></pre>
-<p>2026년 12월 현대차를 대상으로 웹 검색을 이용한 실습에서는 종가와 PER의 산출 관계가 맞지 않는 경우가 있었습니다. 예를 들어 주가 기준일이 다르면 PER이 달라질 수 있습니다. 실제 차이의 원인은 각 출처의 산출 기준을 확인합니다.</p>
+<p>2026년 12월 현대차를 대상으로 웹 검색 실습을 했을 때 종가와 PER이 서로 맞지 않는 경우가 있었습니다. 예를 들어 주가 기준일이 다르면 PER도 달라질 수 있습니다. 실제로 왜 차이가 났는지는 각 출처의 계산 기준을 확인해 봐야 합니다.</p>
 <p><strong>4단계. 추가 확인 항목에 대한 프롬프트 작성</strong> (프롬프트 코치)</p>
 <pre tabindex="0"><code class="language-text">바로 앞 답(검산과 해석)의 '확인할 것' 중에서 DART에서 볼 수 있는 항목만 골라,
 AI에게 시킬 프롬프트로 만들어줘. DART에 없는 항목은 어디서 볼지 따로 알려줘.
 </code></pre>
 <p>AI가 DART를 열지 못하면 보고서를 직접 내려받아 첨부합니다.</p>
-<p><strong>5단계. 분석 결과를 투자 일지에 기록</strong> (스킬 선택 사용)</p>
+<p><strong>5단계. 분석 결과를 투자 일지에 기록</strong> (스킬 사용은 선택 사항)</p>
 <pre tabindex="0"><code class="language-text">지금까지 확인한 사실, 아직 모르는 것, 내가 더 확인할 것을 투자 일지 형식으로 정리해줘.
 사고팔지는 내가 정할 거야.
 </code></pre>
@@ -487,10 +487,10 @@ AI에게 시킬 프롬프트로 만들어줘. DART에 없는 항목은 어디서
 </ul>
 </aside>
 </main>
-<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2026-12-31 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2027-01-02 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
-  const pre = code.parentElement, t = {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};
+  const pre = code.parentElement, t = {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사해 주세요."};
   const b = document.createElement("button"), s = document.createElement("span");
   b.type = "button"; b.className = "copy"; b.textContent = t.copy; b.setAttribute("aria-label", t.copy_label);
   s.className = "copy-status"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite");

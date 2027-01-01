@@ -1,14 +1,14 @@
 # 코딩 없이 시작하는 AI 주식 투자
 
-《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료입니다. 아래에서 KIS Trading MCP 설치 안내, 텔레그램 연결 안내, 클로드 스킬과 실습 질문을 확인할 수 있습니다.
+《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료입니다. KIS Trading MCP와 텔레그램을 연결하는 방법을 안내하고, 클로드 스킬 설치 파일과 실습 질문을 제공합니다.
 
 웹 페이지: [wikibook.github.io/claude-stock](https://wikibook.github.io/claude-stock/)
 
 ## KIS Trading MCP 설치
 
-한국투자증권의 KIS Trading MCP를 로컬 PC에 설치하고 AI 도구에 연결하는 실습입니다.
+한국투자증권의 KIS Trading MCP를 PC에 설치하고 AI 도구에 연결해 봅니다.
 
-- [설치 및 연결 가이드](setup/README.md)
+- [KIS Trading MCP 연결 가이드](setup/README.md)
 - [환경 변수 파일 예시 `kis.env.example`](setup/kis.env.example)
 
 책의 실습에서는 모의투자 계좌만 사용합니다.
@@ -40,7 +40,7 @@
 
 API 키, 계좌번호, 접속 토큰은 지정된 로컬 설정 파일에 보관합니다. 채팅, 공개 저장소, 화면 캡처에 노출하지 않도록 주의합니다.
 
-실습 중 오류가 발생하거나 수정할 내용을 발견하면 [GitHub 이슈](https://github.com/wikibook/claude-stock/issues)에 사용 환경과 오류 내용을 남겨 주시기 바랍니다. 공유하기 전에 개인정보와 인증 정보를 제거합니다.
+실습 중 오류가 발생하거나 잘못된 설명을 발견하면 [GitHub 이슈](https://github.com/wikibook/claude-stock/issues)에 사용 환경과 문제를 남겨 주세요. 개인정보와 인증 정보는 미리 지워 주세요.
 
 ## 라이선스
 

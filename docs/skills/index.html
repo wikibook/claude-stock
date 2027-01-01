@@ -4,19 +4,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>클로드 투자 학습 스킬 2종 · 코딩 없이 시작하는 AI 주식 투자</title>
-<meta name="description" content="《코딩 없이 시작하는 AI 주식 투자》(위키북스)의 독자를 위한 클로드(Claude) 스킬입니다. 스킬은 클로드가 특정 작업을 수행할 때 참고하는 지침과 관련 파일로 구성됩니다. 제공하는 두 스킬은 KIS Trading MCP를 연결하지 않아도 사용할 수 있습니다.">
+<title>추가 스킬 연결 · 코딩 없이 시작하는 AI 주식 투자</title>
+<meta name="description" content="《코딩 없이 시작하는 AI 주식 투자》(위키북스)의 독자를 위한 클로드(Claude) 스킬입니다. 스킬은 클로드가 특정 작업을 수행할 때 참고하는 지침과 관련 파일로 구성됩니다. 두 스킬 모두 KIS Trading MCP를 연결하지 않고 사용할 수 있습니다.">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <header>
   <a class="brand" href="../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
-  <nav><a href="../setup/">KIS Trading MCP</a><a href="../telegram/">텔레그램 연결</a><a href="../skills/" aria-current="page">클로드 스킬</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
+  <nav><a href="../setup/">KIS Trading MCP 연결</a><a href="../telegram/">텔레그램 연결</a><a href="../skills/" aria-current="page">추가 스킬 연결</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
 </header>
 <main class="page">
 <article>
-<h1 id="클로드-투자-학습-스킬-2종">클로드 투자 학습 스킬 2종</h1>
+<h1 id="추가-스킬-연결">추가 스킬 연결</h1>
 <details class="toc-inline" aria-label="목차"><summary>목차</summary>
 <ul>
 <li><a href="#준비-작업">준비 작업</a></li>
@@ -32,11 +32,11 @@
 <li><a href="#qa">Q&amp;A</a></li>
 </ul>
 </details>
-<p>《코딩 없이 시작하는 AI 주식 투자》(위키북스)의 독자를 위한 클로드(Claude) 스킬입니다. 스킬은 클로드가 특정 작업을 수행할 때 참고하는 지침과 관련 파일로 구성됩니다. 제공하는 두 스킬은 KIS Trading MCP를 연결하지 않아도 사용할 수 있습니다.</p>
+<p>《코딩 없이 시작하는 AI 주식 투자》(위키북스)의 독자를 위한 클로드(Claude) 스킬입니다. 스킬은 클로드가 특정 작업을 수행할 때 참고하는 지침과 관련 파일로 구성됩니다. 두 스킬 모두 KIS Trading MCP를 연결하지 않고 사용할 수 있습니다.</p>
 <aside class="callout tip" aria-label="안내">
 <p class="kind">안내</p>
 <p><strong>AI 에이전트로 설치하기</strong></p>
-<p>클로드 프로 등 유료 구독을 하고 있다면 AI 에이전트에 설치를 맡길 수 있습니다. <a href="#준비-작업">준비 작업</a>을 마친 뒤 아래 프롬프트를 복사해 에이전트에 입력합니다. 에이전트가 설치를 마치면 <a href="#사용법">사용법</a>으로 바로 넘어갑니다. 직접 설치하려면 <a href="#1-스킬-설치하기">1단계</a>부터 진행합니다.</p>
+<p>클로드 프로 등 유료 구독을 하고 있다면 AI 에이전트에 설치를 맡길 수 있습니다. <a href="#준비-작업">준비 작업</a>을 마친 뒤 아래 프롬프트를 복사해 에이전트에 입력합니다. 설치를 마쳤다면 <a href="#사용법">사용법</a>으로 넘어갑니다. 직접 설치하는 경우 <a href="#1-스킬-설치하기">1단계</a>부터 따라 하면 됩니다.</p>
 <pre tabindex="0"><code class="language-text">다음 두 링크의 ZIP 파일을 각각 내려받아 내 개인 스킬 폴더(~/.claude/skills)에 설치해 줘. 설치만 진행하고 스킬 실행이나 분석은 하지 마.
 https://github.com/wikibook/claude-stock/raw/main/skills/downloads/invest-prompt-coach.zip
 https://github.com/wikibook/claude-stock/raw/main/skills/downloads/stock-indicator-checklist.zip
@@ -71,14 +71,14 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 <h2 id="준비-작업">준비 작업</h2>
 <p>클로드(웹·데스크톱 앱 또는 클로드 코드 등 AI 에이전트)에 로그인하는 것 외에 준비 작업은 없습니다. 계좌 정보나 API 키도 필요하지 않습니다.</p>
 <h2 id="1-스킬-설치하기">1. 스킬 설치하기</h2>
-<p>두 스킬은 각각 설치하며 필요한 스킬만 설치해도 됩니다. 사용 환경에 따라 다음 두 방법 중 하나를 선택합니다.</p>
+<p>스킬은 하나씩 설치합니다. 필요한 스킬만 설치해도 되며, 사용 환경에 맞는 방법을 선택하면 됩니다.</p>
 <ul>
 <li><strong>클로드 웹·데스크톱 앱</strong>: 위 표의 다운로드 링크에서 개별 ZIP 파일을 내려받은 뒤 <strong>압축을 해제하지 않고</strong> 클로드의 스킬 설정 화면에 드래그 앤 드롭하거나 업로드합니다. 설정 메뉴의 이름과 위치는 요금제와 버전에 따라 다르므로 <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">클로드 도움말: Use Skills in Claude</a>를 참고합니다. 회사나 학교의 Enterprise 계정은 관리자가 스킬 기능을 활성화해야 합니다.</li>
 <li><strong>클로드 코드 등 AI 에이전트</strong>: 에이전트가 ZIP 파일을 받아 개인 스킬 폴더(<code>~/.claude/skills</code>)에 설치합니다. 직접 설치하려면 ZIP 파일의 압축을 풀어 스킬 폴더를 <code>~/.claude/skills</code>에 넣습니다.</li>
 </ul>
 <p>설치한 뒤 새 대화를 시작합니다.</p>
 <h2 id="2-설치-확인하기">2. 설치 확인하기</h2>
-<p>스킬이 활성화되어 있는지 확인하고 새 대화에서 다음 질문을 하나씩 입력합니다. 표의 오른쪽 열은 답변에 포함되어야 할 주요 항목이며, 세부 표현은 달라질 수 있습니다.</p>
+<p>스킬이 활성화되어 있는지 확인하고 새 대화에서 다음 질문을 하나씩 입력합니다. 답변에 표의 오른쪽 항목이 포함되어 있는지 확인합니다. 답변의 세부 표현은 예시와 달라질 수 있습니다.</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -97,7 +97,7 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 </tr>
 </tbody>
 </table></div>
-<p>먼저 스킬 이름을 명시하여 호출을 확인합니다. 이후 이름을 명시하지 않고 질문하여 자동 적용 여부를 확인할 수 있습니다. 자동으로 적용되지 않으면 스킬 이름을 지정합니다.</p>
+<p>처음에는 스킬 이름을 넣어 질문하고 스킬이 제대로 동작하는지 확인합니다. 그다음에는 이름을 빼고 질문해 클로드가 스킬을 자동으로 사용하는지 확인해 보세요. 자동으로 사용하지 않으면 스킬 이름을 넣어 다시 질문합니다.</p>
 <h2 id="사용법">사용법</h2>
 <h3 id="기본-사용법">기본 사용법</h3>
 <p>일반 대화와 같은 방식으로 질문하면 클로드가 요청에 적합한 스킬을 참고합니다. 스킬이 자동으로 적용되지 않을 경우 이름을 명시하여 요청합니다.</p>
@@ -172,7 +172,7 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 </tr>
 <tr>
 <td>시점 명시</td>
-<td>모호한 시점은 자료의 조회 기준을 특정하기 어려움</td>
+<td>시점이 모호하면 언제의 자료를 조회해야 할지 판단하기 어려움</td>
 <td>가장 최근 거래일 종가 기준</td>
 </tr>
 <tr>
@@ -183,7 +183,7 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 <tr>
 <td>충돌 조건 처리</td>
 <td>조건을 동시에 충족하는 결과가 없을 수 있음</td>
-<td>충족 종목이 없으면 그 사실을 밝히고 미충족 조건을 표시하여 후보 제시</td>
+<td>모든 조건에 맞는 종목이 없으면 없다고 밝히고, 가까운 후보와 충족하지 못한 조건을 함께 제시</td>
 </tr>
 </tbody>
 </table></div>
@@ -193,7 +193,7 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 <ol>
 <li><strong>한 줄 진단</strong>: 주요 보완 사항</li>
 <li><strong>점검표</strong>: 프롬프트의 네 요소 및 금융 프롬프트 4원칙에 대한 판정과 근거</li>
-<li><strong>고친 프롬프트</strong>: 바로 사용할 수 있는 수정본</li>
+<li><strong>고친 프롬프트</strong>: 필요한 정보를 채운 뒤 사용할 수 있는 프롬프트</li>
 <li><strong>바뀐 점</strong>: 수정한 항목 및 이유</li>
 <li><strong>채울 칸</strong>: 사용자가 직접 입력해야 할 정보(예: <code>{투자 기간}</code>)</li>
 </ol>
@@ -201,7 +201,7 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 <h4 id="활용-방법">활용 방법</h4>
 <ul>
 <li>수정할 질문을 따옴표로 묶어 입력하면 프롬프트 수정 요청과 실행 요청을 구분하기 쉽습니다.</li>
-<li>프롬프트를 사용할 환경을 알려 주면 해당 환경에 맞춰 수정합니다. 예를 들어 "웹 검색이 안 되는 사내 AI에 쓸 거야" 또는 "KIS Trading MCP를 연결해 뒀어"라고 입력할 수 있습니다.</li>
+<li>어떤 AI에서 프롬프트를 사용할지 알려 주면 그 환경에 맞는 문장으로 고쳐 줍니다. 예를 들어 "웹 검색이 안 되는 사내 AI에 쓸 거야" 또는 "KIS Trading MCP를 연결해 뒀어"라고 입력할 수 있습니다.</li>
 <li>수정된 프롬프트의 <code>{ }</code> 부분에 필요한 정보를 입력한 뒤 사용합니다.</li>
 <li>최신 데이터가 필요한 경우 웹 검색 또는 증권사 조회 도구를 지원하는 AI에서 사용합니다.</li>
 </ul>
@@ -255,9 +255,9 @@ ZIP 최상위의 스킬 폴더(invest-prompt-coach, stock-indicator-checklist)�
 </table></div>
 <h4 id="지표-해석-절차">지표 해석 절차</h4>
 <ol>
-<li><strong>입력 수치를 검산합니다.</strong> 예를 들어 주가가 84,000원이고 EPS가 3,000원이라면 동일한 계산 기준을 가정한 PER은 28배입니다. 입력된 PER이 14배라면 계산 기준을 확인하도록 안내합니다.</li>
+<li><strong>입력 수치를 검산합니다.</strong> 예를 들어 주가가 84,000원이고 EPS가 3,000원이라면 주가와 EPS의 계산 기준이 같다면 PER은 28배입니다. 입력한 PER이 14배라면 계산 기준부터 확인합니다.</li>
 <li><strong>지표별 의미와 해석 시 유의 사항을 설명합니다.</strong></li>
-<li><strong>여러 지표의 공통 근거와 상충하는 결과를 함께 정리합니다.</strong> 같은 데이터에서 유도된 지표를 서로 독립적인 근거로 해석하지 않습니다.</li>
+<li><strong>여러 지표가 같은 방향을 가리키는지, 서로 다른 결과를 보이는지 함께 살펴봅니다.</strong> 같은 자료로 계산한 지표는 별개의 독립적인 근거처럼 중복해서 평가하지 않습니다.</li>
 <li><strong>추가로 확인할 주요 항목(3~5개)을 제시합니다.</strong> 확인할 자료와 출처를 함께 안내합니다.</li>
 </ol>
 <h4 id="지표-해석에-필요한-추가-정보">지표 해석에 필요한 추가 정보</h4>
@@ -287,11 +287,11 @@ MACD / 시그널:
 2026-03-04,70500
 </code></pre>
 <ul>
-<li><code>날짜</code>, <code>일자</code>, <code>Date</code> 및 <code>종가</code>, <code>수정종가</code>, <code>Close</code>, <code>Adj Close</code> 등의 열 이름을 자동으로 인식합니다. 종가와 수정종가가 모두 있으면 <strong>수정종가를 우선</strong> 사용하고 결과에 사용한 열 이름을 표시합니다. <code>현재가</code>는 장중 시세일 수 있으므로 자동 선택에서 제외합니다.</li>
+<li><code>날짜</code>, <code>일자</code>, <code>Date</code> 및 <code>종가</code>, <code>수정종가</code>, <code>Close</code>, <code>Adj Close</code> 등의 열 이름을 자동으로 인식합니다. 종가와 수정종가가 모두 있으면 <strong>수정종가를 우선</strong> 사용하고 어떤 열을 사용해 계산했는지 결과에 표시합니다. <code>현재가</code>는 장중 시세일 수 있으므로 자동 선택에서 제외합니다.</li>
 <li>계산 스크립트는 <strong>CSV 형식만</strong> 직접 읽습니다. 엑셀(XLSX) 파일은 클로드가 날짜 및 종가 열을 확인하고 CSV로 변환한 뒤 계산합니다. 변환이 불가능하면 CSV 파일을 요청합니다.</li>
 <li>60일 이동평균에는 최소 60개 종가가 필요합니다. 최근 60거래일의 교차까지 충분히 확인하려면 <strong>약 120거래일 이상</strong>을 준비합니다.</li>
 <li>200일 이동평균은 200번째 종가부터 계산할 수 있으므로 해당 이동평균선의 교차를 충분히 확인하려면 약 2년(480거래일)의 자료를 준비하는 것이 좋습니다.</li>
-<li>기본 교차 탐색 범위는 60거래일과 가장 긴 이동평균 기간 중 큰 값입니다. 파일 전체 기간의 교차를 확인하려면 <code>파일 전체 기간에서 교차를 모두 찾아줘</code>라고 요청합니다.</li>
+<li>기본적으로 최근 60거래일의 교차를 찾습니다. 가장 긴 이동평균 기간이 60일보다 길다면 그 기간만큼 교차를 찾습니다. 파일 전체 기간의 교차를 확인하려면 <code>파일 전체 기간에서 교차를 모두 찾아줘</code>라고 요청합니다.</li>
 <li>주식 분할이나 증자 등 기업행동이 있었다면 <strong>수정주가</strong>(기업행동을 반영해 조정한 가격, 이 문서에서는 CSV의 수정종가 열을 사용)를 사용합니다. 조정되지 않은 가격은 이동평균 교차에 영향을 줄 수 있습니다. 자료 제공처마다 조정 방식이 다를 수 있으니 같은 기준으로 비교합니다.</li>
 <li>시세 자료가 없다면 <a href="https://raw.githubusercontent.com/wikibook/claude-stock/main/skills/samples/sample_prices.csv">sample_prices.csv</a>로 실습할 수 있습니다. 이 파일에는 가상의 시세가 포함되어 있으며 실제 거래소 휴장일은 반영되지 않을 수 있습니다.</li>
 </ul>
@@ -335,11 +335,11 @@ MACD / 시그널:
 <p>단계별 프롬프트는 <a href="examples.html#3부-두-스킬을-활용한-실습">예시 모음의 3부</a>를 참고합니다.</p>
 <h2 id="qa">Q&amp;A</h2>
 <p><strong>설치한 스킬이 응답에 반영되지 않으면 어떻게 하나요?</strong>
-스킬과 코드 실행 기능의 활성화 상태를 확인하고 새 대화에서 스킬 이름을 지정해 질문합니다. 제품에서 실제 호출 표시를 제공한다면 함께 확인합니다.</p>
+스킬과 코드 실행 기능이 켜져 있는지 확인합니다. 새 대화에서 스킬 이름을 넣어 다시 질문합니다. 사용 중인 제품에 스킬 호출 표시가 있다면 실제로 호출됐는지도 확인합니다.</p>
 <p><strong>ZIP 파일 업로드 시 오류가 발생합니다.</strong>
-다운로드한 개별 ZIP 파일을 그대로 업로드했는지 확인합니다. 압축을 해제한 경우 <code>invest-prompt-coach</code> 등 해당 스킬 폴더를 전체 압축합니다. ZIP 최상위에는 해당 스킬 폴더가 위치해야 합니다.</p>
+다운로드한 개별 ZIP 파일을 그대로 업로드했는지 확인합니다. 이미 압축을 풀었다면 <code>invest-prompt-coach</code> 등 해당 스킬 폴더 전체를 다시 압축합니다. ZIP 파일을 열었을 때 가장 바깥에 스킬 폴더가 있어야 합니다.</p>
 <p><strong>같은 질문의 답변이 매번 다릅니다.</strong>
-AI의 응답은 실행할 때마다 달라질 수 있습니다. 주요 수치는 원문 출처나 계산 결과와 비교하여 확인합니다.</p>
+AI에 같은 질문을 반복해도 답변은 달라질 수 있습니다. 중요한 수치는 원문이나 직접 계산한 결과와 대조해 확인합니다.</p>
 <p><strong>증권사 앱과 RSI·MACD 값이 조금 다릅니다.</strong>
 계산 초기값과 자료 길이에 따라 차이가 발생할 수 있습니다. 차이가 큰 경우 기준일, 계산 기간 및 수정주가 적용 여부를 확인합니다.</p>
 <p><strong>웹에서 찾은 PER과 직접 계산한 PER이 다릅니다.</strong>
@@ -347,13 +347,13 @@ AI의 응답은 실행할 때마다 달라질 수 있습니다. 주요 수치는
 <p><strong>엑셀 파일을 그대로 올려도 되나요?</strong>
 계산 스크립트는 CSV 파일만 직접 읽습니다. 파일 읽기와 코드 실행을 지원하는 환경이라면 클로드가 XLSX의 날짜·종가 열을 확인하고 CSV로 변환해 계산할 수 있습니다. 지원하지 않으면 엑셀에서 'CSV UTF-8'로 저장해 다시 첨부합니다.</p>
 <p><strong>스킬이 현재 주가를 가져오나요?</strong>
-스킬 자체에는 시세 조회 기능이 없으며 사용자가 입력한 수치 또는 첨부 파일을 분석합니다. 웹 검색이나 KIS Trading MCP를 연결한 경우 클로드가 해당 도구로 자료를 조회할 수 있습니다. 이 스킬은 조회 요청만 작성하거나 사용하도록 지시합니다. MCP 서버 자체에는 주문 도구가 있을 수 있으므로 도구 호출 목록과 승인 요청을 확인합니다. MCP 연결 방법은 <a href="../setup/index.html">설치 안내</a>를 참고합니다.</p>
+스킬 자체에는 시세 조회 기능이 없으며 사용자가 입력한 수치 또는 첨부 파일을 분석합니다. 웹 검색이나 KIS Trading MCP를 연결한 경우 클로드가 해당 도구로 자료를 조회할 수 있습니다. 프롬프트 코치는 조회용 질문을 작성하고, 지표 체크리스트는 조회한 자료를 해석합니다. 두 스킬 모두 외부 도구를 쓸 때는 조회만 하도록 안내합니다. MCP 서버 자체에는 주문 도구가 있을 수 있으므로 도구 호출 목록과 승인 요청을 확인합니다. MCP 연결 방법은 <a href="../setup/index.html">설치 안내</a>를 참고합니다.</p>
 <p><strong>사도 되는지 알려 주나요?</strong>
 매수·매도 판단을 대신하거나 목표가를 제시하지 않습니다. 관련 근거와 위험 요인, 추가 확인 항목을 정리합니다.</p>
 <p><strong>내 정보를 적어도 되나요?</strong>
 계좌번호, App Key, App Secret, 비밀번호, 접속 토큰은 스킬 사용에 필요하지 않으므로 입력하지 않습니다. 화면을 캡처해 업로드할 때도 계좌번호 등 민감정보를 가립니다.</p>
 <p><strong>파일 안에 무엇이 들어 있나요?</strong>
-지침(<code>SKILL.md</code>)과 참조 문서가 포함되어 있으며, 지표 체크리스트에는 파이썬 계산 스크립트도 포함됩니다. 스크립트는 입력한 수치와 시세 파일을 사용하여 계산하며 인터넷에 접속하지 않습니다. 설치 전에 스킬에 포함된 파일을 확인합니다.</p>
+두 스킬 모두 지침(<code>SKILL.md</code>)과 참조 문서로 구성됩니다. 지표 체크리스트에는 파이썬 계산 스크립트도 들어 있습니다. 스크립트는 입력한 수치와 시세 파일을 사용하여 계산하며 인터넷에 접속하지 않습니다. 설치 전에 스킬에 포함된 파일을 확인합니다.</p>
 <p><strong>스킬을 비활성화하거나 삭제하려면 어떻게 하나요?</strong>
 앱에서는 스킬 목록에서 비활성화할 수 있으며 스킬의 <code>...</code> 메뉴에서 삭제할 수 있습니다. 클로드 코드에서는 <code>~/.claude/skills</code>에 있는 해당 스킬 폴더를 삭제합니다.</p>
 <p><strong>폴더에는 무엇이 들어 있나요?</strong></p>
@@ -389,10 +389,10 @@ AI의 응답은 실행할 때마다 달라질 수 있습니다. 주요 수치는
 </ul>
 </aside>
 </main>
-<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2026-12-31 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
+<footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2027-01-02 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
-  const pre = code.parentElement, t = {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};
+  const pre = code.parentElement, t = {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사해 주세요."};
   const b = document.createElement("button"), s = document.createElement("span");
   b.type = "button"; b.className = "copy"; b.textContent = t.copy; b.setAttribute("aria-label", t.copy_label);
   s.className = "copy-status"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite");
