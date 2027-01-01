@@ -2,7 +2,7 @@
 """저장소의 Markdown 문서를 docs/ 아래 HTML로 바꿉니다(GitHub Pages: main 브랜치 /docs).
 
 실행: 저장소 루트에서  python site/build.py      (필요: python -m pip install -r site/requirements.txt)
-원본 Markdown은 수정하지 않습니다. README.md → index.html, README.en.md → index.en.html, 그 밖의 문서는 소문자 이름의 .html이 됩니다.
+원본 Markdown은 수정하지 않습니다. README.md → index.html, 그 밖의 문서는 소문자 이름의 .html이 됩니다.
 임시 폴더에 먼저 만들고 링크·앵커·출력 경로를 검사한 뒤 통과했을 때만 docs/를 교체합니다.
 """
 import datetime
@@ -23,23 +23,18 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs"
 REPO = "https://github.com/wikibook/claude-stock"
 TITLE = "코딩 없이 시작하는 AI 주식 투자"
-PUBLISH_DIRS = ("README.md", "setup/", "skills/", "telegram/")  # 공개 대상. 그 밖의 Markdown은 사이트에 넣지 않습니다.
-PAIRS = {"README.md": "README.en.md"}  # 한국어 ↔ 영어 쌍(같은 폴더 안의 파일 이름)
+PUBLISH_DIRS = ("README.md", "setup/", "telegram/", "skills/")  # 공개 대상. 그 밖의 Markdown은 사이트에 넣지 않습니다.
 
 TEXT = {
-    "ko": {"lang_name": "한국어", "nav": [("skills/", "클로드 스킬"), ("setup/", "KIS Trading MCP"), ("telegram/", "텔레그램 알림")],
-           "source": "GitHub에서 원본 보기", "footer": "《{site}》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 {date} 기준",
-           "copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.",
-           "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다.", "tip": "안내", "toc": "목차"},
-    "en": {"lang_name": "English", "nav": [("skills/", "Claude Skills (Korean)"), ("setup/", "KIS Trading MCP"), ("telegram/", "Telegram alerts")],
-           "source": "View the source on GitHub", "footer": "Companion material for {site} (Wikibooks) · For education only; not official material · Use a paper-trading account only · Source as of {date}",
-           "copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.",
-           "copy_fail": "Copy failed. Select the text and copy it manually.", "tip": "Tip", "toc": "Contents"},
+    "nav": [("setup/", "KIS Trading MCP"), ("telegram/", "텔레그램 연결"), ("skills/", "클로드 스킬")],
+    "source": "GitHub에서 원본 보기", "footer": "《{site}》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 {date} 기준",
+    "copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.",
+    "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다.", "tip": "안내", "toc": "목차",
 }
 
 PAGE = """<!DOCTYPE html>
 <!-- site/build.py가 만든 파일입니다. 원본 Markdown을 고친 뒤 python site/build.py 를 실행합니다. -->
-<html lang="{lang}">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,7 +46,7 @@ PAGE = """<!DOCTYPE html>
 <body>
 <header>
   <a class="brand" href="{root}">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
-  <nav>{nav}<a href="{repo}">GitHub</a>{switch}</nav>
+  <nav>{nav}<a href="{repo}">GitHub</a></nav>
 </header>
 <main class="page">
 <article>
@@ -69,7 +64,7 @@ PAGE = """<!DOCTYPE html>
 # ```text 블록(독자가 AI에 붙여 넣는 상자)에만 복사 버튼을 붙입니다. 실제로 복사됐을 때만 '복사됨'을 표시합니다.
 SCRIPT = """<script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
-  const pre = code.parentElement, t = document.documentElement.lang == "en" ? %s : %s;
+  const pre = code.parentElement, t = %s;
   const b = document.createElement("button"), s = document.createElement("span");
   b.type = "button"; b.className = "copy"; b.textContent = t.copy; b.setAttribute("aria-label", t.copy_label);
   s.className = "copy-status"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite");
@@ -105,9 +100,9 @@ def sources() -> list:
 
 
 def out_path(md: str) -> str:
-    """원본 경로 → 출력 경로. README.md→index.html, README.en.md→index.en.html, 나머지는 소문자 이름."""
+    """원본 경로 → 출력 경로. README.md→index.html, 나머지는 소문자 이름."""
     p = Path(md)
-    name = {"README.md": "index.html", "README.en.md": "index.en.html"}.get(p.name, p.name.lower()[:-3] + ".html")
+    name = "index.html" if p.name == "README.md" else p.name.lower()[:-3] + ".html"
     return (p.parent / name).as_posix()
 
 
@@ -191,16 +186,16 @@ def split_callouts(text: str) -> tuple:
     return "\n".join(out), boxes
 
 
-def render(text: str, lang: str) -> tuple:
+def render(text: str) -> tuple:
     """본문 HTML과 오른쪽 목차 패널(h2·h3, 항목이 2개 이상일 때만)을 돌려줍니다."""
     text, boxes = split_callouts(text)
     body, toc = convert(text, want_toc=True)
     for n, (kind, inner) in enumerate(boxes):
-        label = TEXT[lang].get(kind, kind.capitalize())
+        label = TEXT.get(kind, kind.capitalize())
         box = f'<aside class="callout {kind}" aria-label="{html.escape(label)}">\n<p class="kind">{html.escape(label)}</p>\n{convert(inner)}\n</aside>'
         body = body.replace(f"<p>{CALLOUT % n}</p>", box)
     body, toc = dedupe_ids(body, toc.replace('<div class="toc">', "").replace("</div>", "").strip())
-    toc = f'<aside class="toc" aria-label="{TEXT[lang]["toc"]}"><p>{TEXT[lang]["toc"]}</p>\n{toc}\n</aside>' if toc.count("<li>") >= 2 else ""
+    toc = f'<aside class="toc" aria-label="{TEXT["toc"]}"><p>{TEXT["toc"]}</p>\n{toc}\n</aside>' if toc.count("<li>") >= 2 else ""
     return body, toc
 
 
@@ -286,12 +281,11 @@ def build(out_dir: Path) -> list:
     shutil.copy(ROOT / "site" / "style.css", out_dir / "style.css")
 
     for src, dst in pages.items():
-        lang = "en" if ".en." in dst else "ko"
-        t = TEXT[lang]
+        t = TEXT
         text = strip_frontmatter((ROOT / src).read_text(encoding="utf-8"))
         m = re.match(r"^#\s+(.+)\n", text)
         title = m.group(1).strip() if m else TITLE
-        body, toc = render(text, lang)
+        body, toc = render(text)
         if toc:  # 본문 안의 '목차' 절은 오른쪽 패널로 대신합니다(원본 Markdown은 그대로)
             body = re.sub(r'<h2 id="(목차|contents|table-of-contents)">.*?</h2>\s*<(ol|ul)>.*?</\2>\s*', "", body, count=1, flags=re.S)
             toc = re.sub(r'<li><a href="#(목차|contents|table-of-contents)">[^<]*</a></li>\s*', "", toc, count=1)
@@ -308,18 +302,12 @@ def build(out_dir: Path) -> list:
         root = "" if root == "." else root + "/"
         items = []
         for h, n in t["nav"]:
-            target = h + ("index.en.html" if lang == "en" and (h + "README.en.md") in pages else "")
             current = ' aria-current="page"' if dst.split("/")[0] == h.rstrip("/") else ""
-            items.append(f'<a href="{root}{target}"{current}>{html.escape(n)}</a>')
+            items.append(f'<a href="{root}{h}"{current}>{html.escape(n)}</a>')
         nav = "".join(items)
-        # 같은 폴더의 한국어 ↔ 영어 문서 쌍이 있으면 전환 링크를 둡니다
-        p = Path(src)
-        other = p.parent / (PAIRS.get(p.name) or next((k for k, v in PAIRS.items() if v == p.name), ""))
-        other = other.as_posix() if other.name and other.as_posix() in pages else None
-        switch = f'<a class="lang" href="{os.path.basename(pages[other])}" hreflang="{"en" if lang == "ko" else "ko"}">{TEXT["en" if lang == "ko" else "ko"]["lang_name"]}</a>' if other else ""
-        page = PAGE.format(lang=lang, title=html.escape(title if dst == "index.html" else f"{title} · {TITLE}"), description=description(body),
-                           root=root, repo=REPO, nav=nav, switch=switch, content=body, toc=toc, source=f"{REPO}/blob/main/{src}", source_label=t["source"],
-                           footer=html.escape(t["footer"].format(site=TITLE, date=date)), script=SCRIPT % (_js(TEXT["en"]), _js(TEXT["ko"])))
+        page = PAGE.format(title=html.escape(title if dst == "index.html" else f"{title} · {TITLE}"), description=description(body),
+                           root=root, repo=REPO, nav=nav, content=body, toc=toc, source=f"{REPO}/blob/main/{src}", source_label=t["source"],
+                           footer=html.escape(t["footer"].format(site=TITLE, date=date)), script=SCRIPT % _js(TEXT))
         (out_dir / dst).parent.mkdir(parents=True, exist_ok=True)
         (out_dir / dst).write_text(page, encoding="utf-8", newline="\n")
     print(f"{len(pages)}개 페이지를 만들었습니다.")

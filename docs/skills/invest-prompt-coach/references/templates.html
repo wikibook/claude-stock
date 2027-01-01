@@ -12,7 +12,7 @@
 <body>
 <header>
   <a class="brand" href="../../../">코딩 없이 시작하는 <b>AI 주식 투자</b></a>
-  <nav><a href="../../../skills/" aria-current="page">클로드 스킬</a><a href="../../../setup/">KIS Trading MCP</a><a href="../../../telegram/">텔레그램 알림</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
+  <nav><a href="../../../setup/">KIS Trading MCP</a><a href="../../../telegram/">텔레그램 연결</a><a href="../../../skills/" aria-current="page">클로드 스킬</a><a href="https://github.com/wikibook/claude-stock">GitHub</a></nav>
 </header>
 <main class="page">
 <article>
@@ -205,7 +205,7 @@
 <footer>《코딩 없이 시작하는 AI 주식 투자》(위키북스) 실습 자료 · 교육 목적이며 공식 자료가 아닙니다 · 실습에는 모의투자 계좌만 사용합니다 · 원본 2026-12-31 기준 · <a href="https://github.com/wikibook/claude-stock/blob/main/LICENSE">MIT License</a></footer>
 <script>
 document.querySelectorAll("pre > code.language-text").forEach(code => {
-  const pre = code.parentElement, t = document.documentElement.lang == "en" ? {"copy": "Copy", "copied": "Copied", "copy_label": "Copy prompt", "copy_ok": "Prompt copied.", "copy_fail": "Copy failed. Select the text and copy it manually."} : {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};
+  const pre = code.parentElement, t = {"copy": "복사", "copied": "복사됨", "copy_label": "프롬프트 복사", "copy_ok": "프롬프트를 복사했습니다.", "copy_fail": "복사하지 못했습니다. 내용을 선택해 직접 복사합니다."};
   const b = document.createElement("button"), s = document.createElement("span");
   b.type = "button"; b.className = "copy"; b.textContent = t.copy; b.setAttribute("aria-label", t.copy_label);
   s.className = "copy-status"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite");
